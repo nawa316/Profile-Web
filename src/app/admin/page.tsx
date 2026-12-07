@@ -1,32 +1,36 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import Header from './components/Header';
 import StatsCard from './components/StatsCard';
-import { FileText, Briefcase, Award, TrendingUp } from 'lucide-react';
-import { blogApi, portfolioApi, experienceApi } from '@/lib/api';
+import { FileText, Briefcase, Award, FolderKanban } from 'lucide-react';
+import { blogApi, portfolioApi, experienceApi, projectApi } from '@/lib/api';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
     blogs: 0,
     portfolios: 0,
     experiences: 0,
+    projects: 0,
     loading: true,
   });
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [blogs, portfolios, experiences] = await Promise.all([
+        const [blogs, portfolios, experiences, projects] = await Promise.all([
           blogApi.getAll('all'),
           portfolioApi.getAll(),
           experienceApi.getAll(),
+          projectApi.getAll().catch(() => []),
         ]);
 
         setStats({
           blogs: blogs.length,
           portfolios: portfolios.length,
           experiences: experiences.length,
+          projects: projects.length,
           loading: false,
         });
       } catch (error) {
@@ -70,10 +74,10 @@ export default function AdminDashboard() {
             color="indigo"
           />
           <StatsCard
-            icon={TrendingUp}
-            title="Total Content"
-            value={stats.loading ? '...' : stats.blogs + stats.portfolios + stats.experiences}
-            subtitle="All items combined"
+            icon={FolderKanban}
+            title="Active Projects"
+            value={stats.loading ? '...' : stats.projects}
+            subtitle="GitHub-style boards"
             color="blue"
           />
         </div>
@@ -83,7 +87,19 @@ export default function AdminDashboard() {
           <h2 className="text-xl font-bold text-gray-900 dm_serif_text mb-4">
             Quick Actions
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link
+              href="/admin/projects"
+              className="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-lg hover:border-[#1f883d] hover:bg-[#1f883d]/5 transition-all group"
+            >
+              <div className="p-2 bg-[#1f883d]/10 rounded-lg group-hover:bg-[#1f883d] transition-colors">
+                <FolderKanban size={20} className="text-[#1f883d] group-hover:text-white transition-colors" />
+              </div>
+              <div>
+                <p className="font-medium text-gray-900">Projects Board</p>
+                <p className="text-sm text-gray-500">Manage tasks & roadmaps</p>
+              </div>
+            </Link>
             <a
               href="/admin/blogs/create"
               className="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-lg hover:border-[#6b8af6] hover:bg-[#6b8af6]/5 transition-all group"

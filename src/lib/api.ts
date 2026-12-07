@@ -22,7 +22,21 @@ import type {
   UpdateAchievementInput,
   Skill,
   CreateSkillInput,
-  UpdateSkillInput
+  UpdateSkillInput,
+  PMProject,
+  PMProjectDetail,
+  PMField,
+  PMView,
+  PMItem,
+  PMComment,
+  CreatePMProjectInput,
+  UpdatePMProjectInput,
+  CreatePMFieldInput,
+  UpdatePMFieldInput,
+  CreatePMViewInput,
+  UpdatePMViewInput,
+  CreatePMItemInput,
+  UpdatePMItemInput
 } from './types';
 
 const API_BASE_URL = '/api';
@@ -218,5 +232,92 @@ export const skillApi = {
   }),
 };
 
+// Project Management (GitHub Projects) API
+export const projectApi = {
+  getAll: (status?: 'open' | 'closed') =>
+    fetcher<PMProject[]>(status ? `/projects?status=${status}` : '/projects'),
+  getById: (id: number) => fetcher<PMProjectDetail>(`/projects/${id}`),
+  create: (data: CreatePMProjectInput) =>
+    fetcher<PMProjectDetail>('/projects', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  update: (id: number, data: UpdatePMProjectInput) =>
+    fetcher<PMProject>(`/projects/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  delete: (id: number) =>
+    fetcher<void>(`/projects/${id}`, {
+      method: 'DELETE',
+    }),
+
+  // Fields
+  createField: (projectId: number, data: CreatePMFieldInput) =>
+    fetcher<PMField>(`/projects/${projectId}/fields`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateField: (projectId: number, fieldId: number, data: UpdatePMFieldInput) =>
+    fetcher<PMField>(`/projects/${projectId}/fields/${fieldId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  deleteField: (projectId: number, fieldId: number) =>
+    fetcher<void>(`/projects/${projectId}/fields/${fieldId}`, {
+      method: 'DELETE',
+    }),
+
+  // Views
+  createView: (projectId: number, data: CreatePMViewInput) =>
+    fetcher<PMView>(`/projects/${projectId}/views`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateView: (projectId: number, viewId: number, data: UpdatePMViewInput) =>
+    fetcher<PMView>(`/projects/${projectId}/views/${viewId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  deleteView: (projectId: number, viewId: number) =>
+    fetcher<void>(`/projects/${projectId}/views/${viewId}`, {
+      method: 'DELETE',
+    }),
+
+  // Items
+  createItem: (projectId: number, data: CreatePMItemInput) =>
+    fetcher<PMItem>(`/projects/${projectId}/items`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateItem: (projectId: number, itemId: number, data: UpdatePMItemInput) =>
+    fetcher<PMItem>(`/projects/${projectId}/items/${itemId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  deleteItem: (projectId: number, itemId: number) =>
+    fetcher<void>(`/projects/${projectId}/items/${itemId}`, {
+      method: 'DELETE',
+    }),
+
+  // Comments
+  getComments: (projectId: number, itemId: number) =>
+    fetcher<PMComment[]>(`/projects/${projectId}/items/${itemId}/comments`),
+  createComment: (projectId: number, itemId: number, body: string, author?: string) =>
+    fetcher<PMComment>(`/projects/${projectId}/items/${itemId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ body, author }),
+    }),
+  updateComment: (projectId: number, itemId: number, commentId: number, body: string) =>
+    fetcher<PMComment>(`/projects/${projectId}/items/${itemId}/comments/${commentId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ body }),
+    }),
+  deleteComment: (projectId: number, itemId: number, commentId: number) =>
+    fetcher<void>(`/projects/${projectId}/items/${itemId}/comments/${commentId}`, {
+      method: 'DELETE',
+    }),
+};
+
 export { ApiError };
-export type { Blog, Portfolio, Experience, Profile, Education, Certification, Achievement, Skill };
+export type { Blog, Portfolio, Experience, Profile, Education, Certification, Achievement, Skill, PMProject, PMProjectDetail, PMField, PMView, PMItem, PMComment };

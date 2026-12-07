@@ -1,0 +1,288 @@
+/* Authentic GitHub Primer theme tokens for GitHub Projects v2 clone */
+.ghp-root {
+  --ghp-canvas: #ffffff;
+  --ghp-canvas-subtle: #f6f8fa;
+  --ghp-canvas-inset: #eff2f5;
+  --ghp-canvas-overlay: #ffffff;
+  --ghp-border: #d0d7de;
+  --ghp-border-muted: #d8dee4;
+  --ghp-border-subtle: rgba(31, 35, 40, 0.12);
+  --ghp-fg: #1f2328;
+  --ghp-fg-muted: #656d76;
+  --ghp-fg-subtle: #6e7781;
+  --ghp-accent: #0969da;
+  --ghp-accent-subtle: #ddf4ff;
+  --ghp-btn-primary: #1f883d;
+  --ghp-btn-primary-hover: #1a7f37;
+  --ghp-btn-bg: #f6f8fa;
+  --ghp-btn-hover: #f3f4f6;
+  --ghp-hover: rgba(208, 215, 222, 0.32);
+  --ghp-selected: rgba(9, 105, 218, 0.08);
+  --ghp-danger: #cf222e;
+  --ghp-danger-subtle: #ffebe9;
+  --ghp-open: #1a7f37;
+  --ghp-done: #8250df;
+  --ghp-draft: #656d76;
+  --ghp-tab-active-border: #fd8c73;
+  --ghp-shadow-md: 0 3px 6px rgba(140, 149, 159, 0.15);
+  --ghp-shadow-lg: 0 8px 24px rgba(140, 149, 159, 0.25);
+
+  /* Single-select / option badge colors (Light) */
+  --ghp-c-GRAY-dot: #6e7781;
+  --ghp-c-GRAY-bg: #eaeef2;
+  --ghp-c-GRAY-border: #d0d7de;
+  --ghp-c-GRAY-fg: #424a53;
+
+  --ghp-c-BLUE-dot: #0969da;
+  --ghp-c-BLUE-bg: #ddf4ff;
+  --ghp-c-BLUE-border: #54aeff66;
+  --ghp-c-BLUE-fg: #0969da;
+
+  --ghp-c-GREEN-dot: #1a7f37;
+  --ghp-c-GREEN-bg: #dafbe1;
+  --ghp-c-GREEN-border: #4ac26b66;
+  --ghp-c-GREEN-fg: #1a7f37;
+
+  --ghp-c-YELLOW-dot: #9a6700;
+  --ghp-c-YELLOW-bg: #fff8c5;
+  --ghp-c-YELLOW-border: #d4a72c66;
+  --ghp-c-YELLOW-fg: #9a6700;
+
+  --ghp-c-ORANGE-dot: #bc4c00;
+  --ghp-c-ORANGE-bg: #fff1e5;
+  --ghp-c-ORANGE-border: #fb8f4466;
+  --ghp-c-ORANGE-fg: #bc4c00;
+
+  --ghp-c-RED-dot: #cf222e;
+  --ghp-c-RED-bg: #ffebe9;
+  --ghp-c-RED-border: #ff818266;
+  --ghp-c-RED-fg: #cf222e;
+
+  --ghp-c-PINK-dot: #bf3989;
+  --ghp-c-PINK-bg: #ffeff7;
+  --ghp-c-PINK-border: #ff80c866;
+  --ghp-c-PINK-fg: #bf3989;
+
+  --ghp-c-PURPLE-dot: #8250df;
+  --ghp-c-PURPLE-bg: #fbefff;
+  --ghp-c-PURPLE-border: #c297ff66;
+  --ghp-c-PURPLE-fg: #8250df;
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  background-color: var(--ghp-canvas);
+  color: var(--ghp-fg);
+}
+
+.dark .ghp-root {
+  --ghp-canvas: #0d1117;
+  --ghp-canvas-subtle: #161b22;
+  --ghp-canvas-inset: #010409;
+  --ghp-canvas-overlay: #161b22;
+  --ghp-border: #30363d;
+  --ghp-border-muted: #21262d;
+  --ghp-border-subtle: rgba(240, 246, 252, 0.1);
+  --ghp-fg: #e6edf3;
+  --ghp-fg-muted: #8b949e;
+  --ghp-fg-subtle: #6e7681;
+  --ghp-accent: #2f81f7;
+  --ghp-accent-subtle: rgba(56, 139, 253, 0.15);
+  --ghp-btn-primary: #238636;
+  --ghp-btn-primary-hover: #2ea043;
+  --ghp-btn-bg: #21262d;
+  --ghp-btn-hover: #30363d;
+  --ghp-hover: rgba(177, 186, 196, 0.12);
+  --ghp-selected: rgba(56, 139, 253, 0.15);
+  --ghp-danger: #f85149;
+  --ghp-danger-subtle: rgba(248, 81, 73, 0.15);
+  --ghp-open: #3fb950;
+  --ghp-done: #a371f7;
+  --ghp-draft: #8b949e;
+  --ghp-tab-active-border: #f78166;
+  --ghp-shadow-md: 0 3px 6px rgba(1, 4, 9, 0.5);
+  --ghp-shadow-lg: 0 8px 24px rgba(1, 4, 9, 0.75);
+
+  /* Single-select / option badge colors (Dark) */
+  --ghp-c-GRAY-dot: #8b949e;
+  --ghp-c-GRAY-bg: rgba(110, 118, 129, 0.25);
+  --ghp-c-GRAY-border: rgba(139, 148, 158, 0.4);
+  --ghp-c-GRAY-fg: #c9d1d9;
+
+  --ghp-c-BLUE-dot: #58a6ff;
+  --ghp-c-BLUE-bg: rgba(56, 139, 253, 0.18);
+  --ghp-c-BLUE-border: rgba(88, 166, 255, 0.4);
+  --ghp-c-BLUE-fg: #79c0ff;
+
+  --ghp-c-GREEN-dot: #3fb950;
+  --ghp-c-GREEN-bg: rgba(46, 160, 67, 0.18);
+  --ghp-c-GREEN-border: rgba(63, 185, 80, 0.4);
+  --ghp-c-GREEN-fg: #56d364;
+
+  --ghp-c-YELLOW-dot: #d29922;
+  --ghp-c-YELLOW-bg: rgba(187, 128, 9, 0.2);
+  --ghp-c-YELLOW-border: rgba(210, 153, 34, 0.45);
+  --ghp-c-YELLOW-fg: #e3b341;
+
+  --ghp-c-ORANGE-dot: #db6d28;
+  --ghp-c-ORANGE-bg: rgba(219, 109, 40, 0.2);
+  --ghp-c-ORANGE-border: rgba(240, 136, 62, 0.45);
+  --ghp-c-ORANGE-fg: #ffa657;
+
+  --ghp-c-RED-dot: #f85149;
+  --ghp-c-RED-bg: rgba(248, 81, 73, 0.2);
+  --ghp-c-RED-border: rgba(248, 81, 73, 0.45);
+  --ghp-c-RED-fg: #ff7b72;
+
+  --ghp-c-PINK-dot: #db61a2;
+  --ghp-c-PINK-bg: rgba(219, 97, 162, 0.2);
+  --ghp-c-PINK-border: rgba(219, 97, 162, 0.45);
+  --ghp-c-PINK-fg: #f778ba;
+
+  --ghp-c-PURPLE-dot: #a371f7;
+  --ghp-c-PURPLE-bg: rgba(163, 113, 247, 0.2);
+  --ghp-c-PURPLE-border: rgba(163, 113, 247, 0.45);
+  --ghp-c-PURPLE-fg: #d2a8ff;
+}
+
+/* Override globals.css !important rules inside .ghp-root */
+.ghp-surface {
+  background-color: var(--ghp-canvas) !important;
+  color: var(--ghp-fg) !important;
+}
+
+.ghp-subtle {
+  background-color: var(--ghp-canvas-subtle) !important;
+  color: var(--ghp-fg) !important;
+}
+
+.ghp-inset {
+  background-color: var(--ghp-canvas-inset) !important;
+  color: var(--ghp-fg) !important;
+}
+
+.ghp-overlay {
+  background-color: var(--ghp-canvas-overlay) !important;
+  color: var(--ghp-fg) !important;
+  border: 1px solid var(--ghp-border) !important;
+  box-shadow: var(--ghp-shadow-lg) !important;
+}
+
+.ghp-border {
+  border-color: var(--ghp-border) !important;
+}
+
+.ghp-border-muted {
+  border-color: var(--ghp-border-muted) !important;
+}
+
+.ghp-text {
+  color: var(--ghp-fg) !important;
+}
+
+.ghp-text-muted {
+  color: var(--ghp-fg-muted) !important;
+}
+
+.ghp-text-subtle {
+  color: var(--ghp-fg-subtle) !important;
+}
+
+.ghp-btn {
+  background-color: var(--ghp-btn-bg) !important;
+  color: var(--ghp-fg) !important;
+  border: 1px solid var(--ghp-border) !important;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.ghp-btn:hover {
+  background-color: var(--ghp-btn-hover) !important;
+}
+
+.ghp-btn-primary {
+  background-color: var(--ghp-btn-primary) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(31, 35, 40, 0.15) !important;
+  transition: background-color 0.12s ease;
+}
+
+.ghp-btn-primary:hover {
+  background-color: var(--ghp-btn-primary-hover) !important;
+}
+
+.ghp-btn-ghost {
+  background-color: transparent !important;
+  color: var(--ghp-fg-muted) !important;
+  border: 1px solid transparent !important;
+}
+
+.ghp-btn-ghost:hover {
+  background-color: var(--ghp-hover) !important;
+  color: var(--ghp-fg) !important;
+}
+
+.ghp-input {
+  background-color: var(--ghp-canvas) !important;
+  color: var(--ghp-fg) !important;
+  border: 1px solid var(--ghp-border) !important;
+}
+
+.ghp-input:focus {
+  outline: none !important;
+  border-color: var(--ghp-accent) !important;
+  box-shadow: 0 0 0 2px var(--ghp-accent-subtle) !important;
+}
+
+.ghp-input-bare {
+  background-color: transparent !important;
+  color: var(--ghp-fg) !important;
+  border: none !important;
+  outline: none !important;
+}
+
+.ghp-row-hover:hover {
+  background-color: var(--ghp-canvas-subtle) !important;
+}
+
+.ghp-card {
+  background-color: var(--ghp-canvas) !important;
+  border: 1px solid var(--ghp-border) !important;
+  box-shadow: 0 1px 0 rgba(31, 35, 40, 0.04);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ghp-card:hover {
+  border-color: var(--ghp-fg-subtle) !important;
+}
+
+/* Custom thin scrollbars matching GitHub */
+.ghp-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ghp-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ghp-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--ghp-border);
+  border-radius: 9999px;
+}
+
+.ghp-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ghp-fg-subtle);
+}
+
+/* Markdown styles inside item detail drawer */
+.ghp-markdown h1 { font-size: 1.4rem; font-weight: 600; margin: 0.75rem 0 0.5rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--ghp-border-muted); }
+.ghp-markdown h2 { font-size: 1.15rem; font-weight: 600; margin: 0.75rem 0 0.4rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--ghp-border-muted); }
+.ghp-markdown h3 { font-size: 1rem; font-weight: 600; margin: 0.6rem 0 0.3rem; }
+.ghp-markdown p { margin: 0.4rem 0; line-height: 1.6; }
+.ghp-markdown ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.4rem 0; }
+.ghp-markdown ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.4rem 0; }
+.ghp-markdown li { margin: 0.2rem 0; }
+.ghp-markdown code { background: var(--ghp-canvas-subtle); padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.85em; border: 1px solid var(--ghp-border-muted); }
+.ghp-markdown pre { background: var(--ghp-canvas-subtle); padding: 0.75rem; border-radius: 6px; overflow-x: auto; border: 1px solid var(--ghp-border-muted); margin: 0.5rem 0; }
+.ghp-markdown pre code { background: transparent; border: none; padding: 0; }
+.ghp-markdown blockquote { border-left: 3px solid var(--ghp-border); padding-left: 0.75rem; color: var(--ghp-fg-muted); margin: 0.5rem 0; }
+.ghp-markdown a { color: var(--ghp-accent); text-decoration: underline; }
+.ghp-markdown input[type="checkbox"] { accent-color: var(--ghp-accent); margin-right: 0.4rem; cursor: pointer; }

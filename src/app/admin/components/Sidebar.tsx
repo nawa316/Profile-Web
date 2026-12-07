@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, FileText, Briefcase, Award, LogOut, User, GraduationCap, BadgeCheck, Trophy, Code2, X } from 'lucide-react';
+import { LayoutDashboard, FileText, Briefcase, Award, LogOut, User, GraduationCap, BadgeCheck, Trophy, Code2, FolderKanban, X } from 'lucide-react';
 import { useSidebar } from '@/context/SidebarContext';
 
 export default function Sidebar() {
@@ -17,6 +17,7 @@ export default function Sidebar() {
 
   const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', href: '/admin' },
+    { icon: FolderKanban, label: 'Projects', href: '/admin/projects' },
     { icon: User, label: 'Profile Settings', href: '/admin/profile' },
     { icon: FileText, label: 'Blogs', href: '/admin/blogs' },
     { icon: Briefcase, label: 'Portfolios', href: '/admin/portfolios' },
