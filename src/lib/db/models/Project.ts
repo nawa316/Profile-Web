@@ -24,8 +24,10 @@ import {
 } from '../../types';
 import { AppError } from '../errors';
 
-let schemaEnsured = false;
-let schemaPromise: Promise<void> | null = null;
+const globalForPmSchema = globalThis as unknown as {
+  pmSchemaEnsured?: boolean;
+  pmSchemaPromise?: Promise<void> | null;
+};
 
 function formatDateOffset(daysOffset: number): string {
   const d = new Date();
@@ -34,10 +36,10 @@ function formatDateOffset(daysOffset: number): string {
 }
 
 export async function ensureProjectSchema(): Promise<void> {
-  if (schemaEnsured) return;
-  if (schemaPromise) return schemaPromise;
+  if (globalForPmSchema.pmSchemaEnsured) return;
+  if (globalForPmSchema.pmSchemaPromise) return globalForPmSchema.pmSchemaPromise;
 
-  schemaPromise = (async () => {
+  globalForPmSchema.pmSchemaPromise = (async () => {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS pm_projects (
           id SERIAL PRIMARY KEY,
@@ -111,13 +113,13 @@ export async function ensureProjectSchema(): Promise<void> {
       CREATE INDEX IF NOT EXISTS idx_pm_items_archived ON pm_items(project_id, archived);
       CREATE INDEX IF NOT EXISTS idx_pm_comments_item ON pm_comments(item_id, created_at);
     `);
-    schemaEnsured = true;
+    globalForPmSchema.pmSchemaEnsured = true;
   })().catch((err) => {
-    schemaPromise = null;
+    globalForPmSchema.pmSchemaPromise = null;
     throw err;
   });
 
-  return schemaPromise;
+  return globalForPmSchema.pmSchemaPromise;
 }
 
 const DEFAULT_STATUS_OPTIONS: PMFieldOption[] = [
@@ -187,32 +189,31 @@ export class ProjectModel {
   static async findDetailById(id: number): Promise<PMProjectDetail | null> {
     await ensureProjectSchema();
 
+    // Run sequentially to avoid grabbing 3-4 simultaneous connections per page load
     const projectRes = await pool.query<PMProject>(
       'SELECT * FROM pm_projects WHERE id = $1',
       [id]
     );
     if (projectRes.rows.length === 0) return null;
 
-    const [fieldsRes, viewsRes, itemsRes] = await Promise.all([
-      pool.query<PMField>(
-        'SELECT * FROM pm_fields WHERE project_id = $1 ORDER BY position ASC, id ASC',
-        [id]
-      ),
-      pool.query<PMView>(
-        'SELECT * FROM pm_views WHERE project_id = $1 ORDER BY position ASC, id ASC',
-        [id]
-      ),
-      pool.query<PMItem>(
-        `SELECT i.*, COALESCE(c.cnt, 0)::int AS comment_count
-         FROM pm_items i
-         LEFT JOIN (
-           SELECT item_id, COUNT(*)::int AS cnt FROM pm_comments GROUP BY item_id
-         ) c ON c.item_id = i.id
-         WHERE i.project_id = $1 AND i.archived = FALSE
-         ORDER BY i.position ASC, i.id ASC`,
-        [id]
-      ),
-    ]);
+    const fieldsRes = await pool.query<PMField>(
+      'SELECT * FROM pm_fields WHERE project_id = $1 ORDER BY position ASC, id ASC',
+      [id]
+    );
+    const viewsRes = await pool.query<PMView>(
+      'SELECT * FROM pm_views WHERE project_id = $1 ORDER BY position ASC, id ASC',
+      [id]
+    );
+    const itemsRes = await pool.query<PMItem>(
+      `SELECT i.*, COALESCE(c.cnt, 0)::int AS comment_count
+       FROM pm_items i
+       LEFT JOIN (
+         SELECT item_id, COUNT(*)::int AS cnt FROM pm_comments GROUP BY item_id
+       ) c ON c.item_id = i.id
+       WHERE i.project_id = $1 AND i.archived = FALSE
+       ORDER BY i.position ASC, i.id ASC`,
+      [id]
+    );
 
     return {
       project: projectRes.rows[0],
@@ -1034,18 +1035,16 @@ export class ProjectModel {
     }
 
     const pIds = projects.map((p) => p.id);
-    const [fieldsRes, itemsRes] = await Promise.all([
-      pool.query<PMField>(
-        'SELECT * FROM pm_fields WHERE project_id = ANY($1::int[]) ORDER BY position ASC, id ASC',
-        [pIds]
-      ),
-      pool.query<PMItem>(
-        `SELECT * FROM pm_items
-         WHERE project_id = ANY($1::int[]) AND archived = FALSE
-         ORDER BY position ASC, updated_at DESC`,
-        [pIds]
-      ),
-    ]);
+    const fieldsRes = await pool.query<PMField>(
+      'SELECT * FROM pm_fields WHERE project_id = ANY($1::int[]) ORDER BY position ASC, id ASC',
+      [pIds]
+    );
+    const itemsRes = await pool.query<PMItem>(
+      `SELECT * FROM pm_items
+       WHERE project_id = ANY($1::int[]) AND archived = FALSE
+       ORDER BY position ASC, updated_at DESC`,
+      [pIds]
+    );
 
     const fieldsByProject = new Map<number, PMField[]>();
     for (const f of fieldsRes.rows) {

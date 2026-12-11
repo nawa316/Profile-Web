@@ -1,21 +1,34 @@
 import { Pool, PoolConfig } from 'pg';
 
-// For Next.js Serverless environments, it's recommended to limit the connection pool
+const connectionString = process.env.DATABASE_URL || '';
+const isSupabasePooler = connectionString.includes('supabase.com');
+
+// Keep pool very small so Supabase Session Mode (max 15) and Serverless workers never exhaust connections
 const poolConfig: PoolConfig = {
-  connectionString: process.env.DATABASE_URL,
-  max: 5, // Keep small for serverless
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined,
+  connectionString,
+  max: Number(process.env.PG_POOL_MAX) || 2,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
+  allowExitOnIdle: true,
+  ssl:
+    process.env.NODE_ENV === 'production' || isSupabasePooler
+      ? { rejectUnauthorized: false }
+      : undefined,
 };
 
-// Prevent multiple instances of Pool in development (due to HMR)
-const globalForPg = global as unknown as { pgPool: Pool };
+// Always reuse singleton Pool across module reloads and serverless invocations
+const globalForPg = globalThis as unknown as { pgPool?: Pool };
 
-export const pool = globalForPg.pgPool || new Pool(poolConfig);
+export const pool =
+  globalForPg.pgPool ??
+  (() => {
+    const instance = new Pool(poolConfig);
+    instance.on('error', (err) => {
+      console.error('Unexpected PostgreSQL pool error:', err.message);
+    });
+    return instance;
+  })();
 
-if (process.env.NODE_ENV !== 'production') {
-  globalForPg.pgPool = pool;
-}
+globalForPg.pgPool = pool;
 
 export default pool;
