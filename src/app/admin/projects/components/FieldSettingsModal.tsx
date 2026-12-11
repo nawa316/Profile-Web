@@ -106,6 +106,7 @@ export default function FieldSettingsModal({
 
   const [editingFieldName, setEditingFieldName] = useState<string>('');
   const [savingField, setSavingField] = useState(false);
+  const [confirmDeleteFieldId, setConfirmDeleteFieldId] = useState<number | null>(null);
 
   if (!isOpen) return null;
 
@@ -529,22 +530,42 @@ export default function FieldSettingsModal({
                     </p>
                   </div>
                   {!selectedField.is_system && (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        if (!confirm(`Delete field "${selectedField.name}"?`)) return;
-                        await onDeleteField(selectedField.id);
-                        setSection('project');
-                      }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border"
-                      style={{
-                        color: 'var(--ghp-danger)',
-                        borderColor: 'var(--ghp-danger)',
-                        backgroundColor: 'var(--ghp-danger-subtle)',
-                      }}
-                    >
-                      <Trash2 size={13} /> Delete field
-                    </button>
+                    confirmDeleteFieldId === selectedField.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await onDeleteField(selectedField.id);
+                            setConfirmDeleteFieldId(null);
+                            setSection('project');
+                          }}
+                          className="px-2.5 py-1 rounded-md text-xs font-medium text-white"
+                          style={{ backgroundColor: 'var(--ghp-danger)' }}
+                        >
+                          Confirm delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteFieldId(null)}
+                          className="px-2 py-1 rounded-md text-xs ghp-btn"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteFieldId(selectedField.id)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border"
+                        style={{
+                          color: 'var(--ghp-danger)',
+                          borderColor: 'var(--ghp-danger)',
+                          backgroundColor: 'var(--ghp-danger-subtle)',
+                        }}
+                      >
+                        <Trash2 size={13} /> Delete field
+                      </button>
+                    )
                   )}
                 </div>
 

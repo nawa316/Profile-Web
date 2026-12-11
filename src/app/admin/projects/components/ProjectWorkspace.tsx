@@ -56,6 +56,7 @@ import ItemDetailDrawer from './ItemDetailDrawer';
 import FieldSettingsModal from './FieldSettingsModal';
 import InsightsModal from './InsightsModal';
 import ReadmeDrawer from './ReadmeDrawer';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 
 interface ProjectWorkspaceProps {
   initialDetail: PMProjectDetail;
@@ -102,6 +103,9 @@ export default function ProjectWorkspace({ initialDetail }: ProjectWorkspaceProp
   }>({ open: false, tab: 'fields', fieldId: null });
   const [insightsOpen, setInsightsOpen] = useState(false);
   const [readmeOpen, setReadmeOpen] = useState(false);
+  const [confirmDeleteProject, setConfirmDeleteProject] = useState(false);
+  const [deletingProject, setDeletingProject] = useState(false);
+  const [deleteProjectError, setDeleteProjectError] = useState('');
 
   const filterInputRef = useRef<HTMLInputElement>(null);
   const filterSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -116,16 +120,6 @@ export default function ProjectWorkspace({ initialDetail }: ProjectWorkspaceProp
   useEffect(() => {
     setFilterText(activeView?.filter_query || '');
   }, [activeView?.id]);
-
-  // Close popovers on outside click
-  useEffect(() => {
-    const closeAll = () => {
-      setOpenPopover(null);
-      setViewMenuId(null);
-    };
-    window.addEventListener('click', closeAll);
-    return () => window.removeEventListener('click', closeAll);
-  }, []);
 
   const selectedItem = useMemo(
     () => items.find((i) => i.id === selectedItemId) || null,
@@ -181,9 +175,20 @@ export default function ProjectWorkspace({ initialDetail }: ProjectWorkspaceProp
   };
 
   const handleDeleteProject = async () => {
-    if (!confirm(`Delete project "${project.title}" and all its tasks permanently?`)) return;
-    await projectApi.delete(project.id);
-    router.push('/admin/projects');
+    setDeleteProjectError('');
+    setConfirmDeleteProject(true);
+  };
+
+  const handleConfirmDeleteProject = async () => {
+    setDeletingProject(true);
+    setDeleteProjectError('');
+    try {
+      await projectApi.delete(project.id);
+      router.push('/admin/projects');
+    } catch (err: unknown) {
+      setDeleteProjectError(err instanceof Error ? err.message : 'Failed to delete project');
+      setDeletingProject(false);
+    }
   };
 
   const handleUpdateView = async (viewId: number, patch: Partial<PMView>) => {
@@ -346,6 +351,17 @@ export default function ProjectWorkspace({ initialDetail }: ProjectWorkspaceProp
 
   return (
     <div className="ghp-root h-screen flex flex-col overflow-hidden">
+      {/* Click-away backdrop for toolbar popovers and view tab menu */}
+      {(openPopover !== null || viewMenuId !== null) && (
+        <div
+          className="fixed inset-0 z-30"
+          onClick={() => {
+            setOpenPopover(null);
+            setViewMenuId(null);
+          }}
+        />
+      )}
+
       {/* 1. Project Header Bar */}
       <header className="px-4 py-2.5 border-b ghp-border ghp-subtle shrink-0">
         <div className="flex items-center justify-between gap-3">
@@ -468,7 +484,7 @@ export default function ProjectWorkspace({ initialDetail }: ProjectWorkspaceProp
       </header>
 
       {/* 2. View Tabs Bar (Exact GitHub Projects Horizontal Tabs) */}
-      <div className="px-4 pt-2 border-b ghp-border ghp-subtle flex items-center gap-1 overflow-x-auto ghp-scroll shrink-0">
+      <div className="relative z-40 px-4 pt-2 border-b ghp-border ghp-subtle flex items-center gap-1 overflow-x-auto ghp-scroll shrink-0">
         {views.map((view) => {
           const isActive = activeView?.id === view.id;
           return (
@@ -631,7 +647,7 @@ export default function ProjectWorkspace({ initialDetail }: ProjectWorkspaceProp
       {/* 3. Filter & View Controls Bar */}
       {activeView && (
         <div
-          className="px-4 py-2 border-b ghp-border ghp-surface flex flex-wrap items-center gap-2 shrink-0"
+          className="relative z-40 px-4 py-2 border-b ghp-border ghp-surface flex flex-wrap items-center gap-2 shrink-0"
           onClick={(e) => e.stopPropagation()}
         >
           {/* GitHub Filter Input */}
@@ -1014,6 +1030,17 @@ export default function ProjectWorkspace({ initialDetail }: ProjectWorkspaceProp
         itemCount={items.length}
         onClose={() => setReadmeOpen(false)}
         onSave={handleUpdateProject}
+      />
+
+      <ConfirmDeleteModal
+        isOpen={confirmDeleteProject}
+        title="Delete project"
+        message={`Delete project "${project.title}" and all its tasks, views, and custom fields permanently?`}
+        confirmLabel="Delete project"
+        isLoading={deletingProject}
+        error={deleteProjectError}
+        onClose={() => setConfirmDeleteProject(false)}
+        onConfirm={handleConfirmDeleteProject}
       />
     </div>
   );

@@ -78,14 +78,13 @@ export default function BoardView({
   } | null>(null);
 
   useEffect(() => {
-    const close = () => setCardMenu(null);
-    window.addEventListener('click', close);
-    window.addEventListener('scroll', close, true);
+    if (!cardMenu) return;
+    const closeOnScroll = () => setCardMenu(null);
+    window.addEventListener('scroll', closeOnScroll, true);
     return () => {
-      window.removeEventListener('click', close);
-      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('scroll', closeOnScroll, true);
     };
-  }, []);
+  }, [cardMenu]);
 
   const [addingColumn, setAddingColumn] = useState(false);
   const [newColName, setNewColName] = useState('');
@@ -579,57 +578,66 @@ export default function BoardView({
 
       {/* Fixed-position Card Action Menu (never clipped by column scroll) */}
       {cardMenu && (
-        <div
-          className="fixed w-40 rounded-lg py-1 z-[110] ghp-overlay"
-          style={{ top: cardMenu.top, left: cardMenu.left }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              const target = cardMenu.item;
+        <>
+          <div
+            className="fixed inset-0 z-[105]"
+            onClick={(e) => {
+              e.stopPropagation();
               setCardMenu(null);
-              onUpdateItem(target.id, {
-                state: target.state === 'open' ? 'closed' : 'open',
-              });
             }}
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
+          />
+          <div
+            className="fixed w-40 rounded-lg py-1 z-[110] ghp-overlay"
+            style={{ top: cardMenu.top, left: cardMenu.left }}
+            onClick={(e) => e.stopPropagation()}
           >
-            {cardMenu.item.state === 'open' ? (
-              <>
-                <CheckCircle2 size={13} /> Close item
-              </>
-            ) : (
-              <>
-                <CircleDot size={13} /> Reopen item
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const target = cardMenu.item;
-              setCardMenu(null);
-              onDuplicateItem(target);
-            }}
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
-          >
-            <Copy size={13} /> Duplicate
-          </button>
-          <div className="my-1 border-t ghp-border-muted" />
-          <button
-            type="button"
-            onClick={() => {
-              const target = cardMenu.item;
-              setCardMenu(null);
-              onDeleteItem(target.id);
-            }}
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-row-hover"
-            style={{ color: 'var(--ghp-danger)' }}
-          >
-            <Trash2 size={13} /> Delete
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                const target = cardMenu.item;
+                setCardMenu(null);
+                onUpdateItem(target.id, {
+                  state: target.state === 'open' ? 'closed' : 'open',
+                });
+              }}
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
+            >
+              {cardMenu.item.state === 'open' ? (
+                <>
+                  <CheckCircle2 size={13} /> Close item
+                </>
+              ) : (
+                <>
+                  <CircleDot size={13} /> Reopen item
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const target = cardMenu.item;
+                setCardMenu(null);
+                onDuplicateItem(target);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
+            >
+              <Copy size={13} /> Duplicate
+            </button>
+            <div className="my-1 border-t ghp-border-muted" />
+            <button
+              type="button"
+              onClick={() => {
+                const target = cardMenu.item;
+                setCardMenu(null);
+                onDeleteItem(target.id);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-row-hover"
+              style={{ color: 'var(--ghp-danger)' }}
+            >
+              <Trash2 size={13} /> Delete
+            </button>
+          </div>
+        </>
       )}
     </div>
   );

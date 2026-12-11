@@ -73,6 +73,8 @@ export default function ItemDetailDrawer({
   const [newLabelColor, setNewLabelColor] = useState(LABEL_COLOR_SWATCHES[0]);
   const [assigneeInput, setAssigneeInput] = useState('');
   const [showAssigneePicker, setShowAssigneePicker] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deletingItem, setDeletingItem] = useState(false);
 
   useEffect(() => {
     if (!item) return;
@@ -82,6 +84,8 @@ export default function ItemDetailDrawer({
     setEditingBody(false);
     setShowLabelPicker(false);
     setShowAssigneePicker(false);
+    setConfirmingDelete(false);
+    setDeletingItem(false);
 
     let cancelled = false;
     setLoadingComments(true);
@@ -864,23 +868,54 @@ export default function ItemDetailDrawer({
 
               {/* Danger Actions */}
               <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (!confirm(`Delete item "${item.title}" permanently?`)) return;
-                    await onDeleteItem(item.id);
-                    onClose();
-                  }}
-                  className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors"
-                  style={{
-                    color: 'var(--ghp-danger)',
-                    borderColor: 'var(--ghp-danger)',
-                    backgroundColor: 'var(--ghp-danger-subtle)',
-                  }}
-                >
-                  <Trash2 size={13} />
-                  Delete from project
-                </button>
+                {confirmingDelete ? (
+                  <div className="space-y-2 p-2.5 rounded-md border" style={{ borderColor: 'var(--ghp-danger)', backgroundColor: 'var(--ghp-danger-subtle)' }}>
+                    <p className="text-xs font-medium" style={{ color: 'var(--ghp-danger)' }}>
+                      Delete this item permanently?
+                    </p>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={deletingItem}
+                        onClick={async () => {
+                          setDeletingItem(true);
+                          try {
+                            await onDeleteItem(item.id);
+                            onClose();
+                          } finally {
+                            setDeletingItem(false);
+                          }
+                        }}
+                        className="flex-1 px-2.5 py-1.5 rounded text-xs font-medium text-white disabled:opacity-50"
+                        style={{ backgroundColor: 'var(--ghp-danger)' }}
+                      >
+                        {deletingItem ? 'Deleting...' : 'Confirm delete'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingItem}
+                        onClick={() => setConfirmingDelete(false)}
+                        className="px-2.5 py-1.5 rounded text-xs font-medium ghp-btn"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingDelete(true)}
+                    className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors"
+                    style={{
+                      color: 'var(--ghp-danger)',
+                      borderColor: 'var(--ghp-danger)',
+                      backgroundColor: 'var(--ghp-danger-subtle)',
+                    }}
+                  >
+                    <Trash2 size={13} />
+                    Delete from project
+                  </button>
+                )}
               </div>
             </div>
           </div>

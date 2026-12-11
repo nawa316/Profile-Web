@@ -31,6 +31,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useSidebar } from '@/context/SidebarContext';
 import CreateProjectModal from './components/CreateProjectModal';
 import DisplayEndpointModal from './components/DisplayEndpointModal';
+import ConfirmDeleteModal from './components/ConfirmDeleteModal';
 import { formatRelativeTime } from './utils';
 import './ghp.css';
 
@@ -64,6 +65,9 @@ export default function AdminProjectsPage() {
   const [sortBy, setSortBy] = useState<'updated' | 'newest' | 'name'>('updated');
   const [createOpen, setCreateOpen] = useState(false);
   const [displayModalOpen, setDisplayModalOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<PMProject | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const [openMenu, setOpenMenu] = useState<{
     project: PMProject;
     top: number;
@@ -88,14 +92,13 @@ export default function AdminProjectsPage() {
   }, []);
 
   useEffect(() => {
-    const close = () => setOpenMenu(null);
-    window.addEventListener('click', close);
-    window.addEventListener('scroll', close, true);
+    if (!openMenu) return;
+    const closeOnScroll = () => setOpenMenu(null);
+    window.addEventListener('scroll', closeOnScroll, true);
     return () => {
-      window.removeEventListener('click', close);
-      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('scroll', closeOnScroll, true);
     };
-  }, []);
+  }, [openMenu]);
 
   const openCount = useMemo(
     () => projects.filter((p) => p.status === 'open').length,
@@ -148,13 +151,18 @@ export default function AdminProjectsPage() {
     }
   };
 
-  const handleDelete = async (project: PMProject) => {
-    if (!confirm(`Delete project "${project.title}" and all its tasks permanently?`)) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError('');
     try {
-      await projectApi.delete(project.id);
-      setProjects((prev) => prev.filter((p) => p.id !== project.id));
-    } catch (err) {
-      console.error(err);
+      await projectApi.delete(deleteTarget.id);
+      setProjects((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+      setDeleteTarget(null);
+    } catch (err: unknown) {
+      setDeleteError(err instanceof Error ? err.message : 'Failed to delete project');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -423,7 +431,21 @@ export default function AdminProjectsPage() {
                               </div>
                             )}
 
-                            <div className="relative">
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeleteError('');
+                                  setDeleteTarget(project);
+                                }}
+                                className="p-1.5 rounded-md ghp-btn-ghost"
+                                style={{ color: 'var(--ghp-danger)' }}
+                                title="Delete project"
+                                aria-label="Delete project"
+                              >
+                                <Trash2 size={15} />
+                              </button>
                               <button
                                 type="button"
                                 onClick={(e) => {
@@ -460,56 +482,81 @@ export default function AdminProjectsPage() {
       </div>
 
       {openMenu && (
-        <div
-          className="fixed w-44 rounded-lg py-1 z-[110] ghp-overlay"
-          style={{ top: openMenu.top, left: openMenu.left }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Link
-            href={`/admin/projects/${openMenu.project.id}`}
-            onClick={() => setOpenMenu(null)}
-            className="flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
-          >
-            <FolderKanban size={14} />
-            Open project
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              const target = openMenu.project;
+        <>
+          <div
+            className="fixed inset-0 z-[105]"
+            onClick={(e) => {
+              e.stopPropagation();
               setOpenMenu(null);
-              handleToggleStatus(target);
             }}
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover text-left"
+          />
+          <div
+            className="fixed w-44 rounded-lg py-1 z-[110] ghp-overlay"
+            style={{ top: openMenu.top, left: openMenu.left }}
+            onClick={(e) => e.stopPropagation()}
           >
-            {openMenu.project.status === 'open' ? (
-              <>
-                <Archive size={14} />
-                Close project
-              </>
-            ) : (
-              <>
-                <RotateCcw size={14} />
-                Reopen project
-              </>
-            )}
-          </button>
-          <div className="my-1 border-t ghp-border-muted" />
-          <button
-            type="button"
-            onClick={() => {
-              const target = openMenu.project;
-              setOpenMenu(null);
-              handleDelete(target);
-            }}
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-row-hover text-left"
-            style={{ color: 'var(--ghp-danger)' }}
-          >
-            <Trash2 size={14} />
-            Delete project
-          </button>
-        </div>
+            <Link
+              href={`/admin/projects/${openMenu.project.id}`}
+              onClick={() => setOpenMenu(null)}
+              className="flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
+            >
+              <FolderKanban size={14} />
+              Open project
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                const target = openMenu.project;
+                setOpenMenu(null);
+                handleToggleStatus(target);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover text-left"
+            >
+              {openMenu.project.status === 'open' ? (
+                <>
+                  <Archive size={14} />
+                  Close project
+                </>
+              ) : (
+                <>
+                  <RotateCcw size={14} />
+                  Reopen project
+                </>
+              )}
+            </button>
+            <div className="my-1 border-t ghp-border-muted" />
+            <button
+              type="button"
+              onClick={() => {
+                const target = openMenu.project;
+                setOpenMenu(null);
+                setDeleteError('');
+                setDeleteTarget(target);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-row-hover text-left"
+              style={{ color: 'var(--ghp-danger)' }}
+            >
+              <Trash2 size={14} />
+              Delete project
+            </button>
+          </div>
+        </>
       )}
+
+      <ConfirmDeleteModal
+        isOpen={Boolean(deleteTarget)}
+        title="Delete project"
+        message={
+          deleteTarget
+            ? `Delete project "${deleteTarget.title}" and all its tasks, views, and custom fields permanently?`
+            : ''
+        }
+        confirmLabel="Delete project"
+        isLoading={deleting}
+        error={deleteError}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
 
       <CreateProjectModal
         isOpen={createOpen}
