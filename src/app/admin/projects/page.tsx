@@ -64,7 +64,11 @@ export default function AdminProjectsPage() {
   const [sortBy, setSortBy] = useState<'updated' | 'newest' | 'name'>('updated');
   const [createOpen, setCreateOpen] = useState(false);
   const [displayModalOpen, setDisplayModalOpen] = useState(false);
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const [openMenu, setOpenMenu] = useState<{
+    project: PMProject;
+    top: number;
+    left: number;
+  } | null>(null);
 
   const loadProjects = async () => {
     setLoading(true);
@@ -84,9 +88,13 @@ export default function AdminProjectsPage() {
   }, []);
 
   useEffect(() => {
-    const close = () => setOpenMenuId(null);
+    const close = () => setOpenMenu(null);
     window.addEventListener('click', close);
-    return () => window.removeEventListener('click', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      window.removeEventListener('click', close);
+      window.removeEventListener('scroll', close, true);
+    };
   }, []);
 
   const openCount = useMemo(
@@ -281,8 +289,8 @@ export default function AdminProjectsPage() {
               </div>
 
               {/* GitHub-style Box Container with Open / Closed header */}
-              <div className="rounded-lg border ghp-border overflow-hidden ghp-surface">
-                <div className="flex items-center justify-between px-4 py-2.5 border-b ghp-border ghp-subtle">
+              <div className="rounded-lg border ghp-border ghp-surface">
+                <div className="flex items-center justify-between px-4 py-2.5 border-b ghp-border ghp-subtle rounded-t-lg">
                   <div className="flex items-center gap-4">
                     <button
                       type="button"
@@ -420,61 +428,24 @@ export default function AdminProjectsPage() {
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setOpenMenuId(openMenuId === project.id ? null : project.id);
+                                  if (openMenu?.project.id === project.id) {
+                                    setOpenMenu(null);
+                                    return;
+                                  }
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  const menuH = 128;
+                                  const openUp = rect.bottom + menuH > window.innerHeight - 12;
+                                  setOpenMenu({
+                                    project,
+                                    top: openUp ? rect.top - menuH - 4 : rect.bottom + 4,
+                                    left: Math.max(8, rect.right - 176),
+                                  });
                                 }}
                                 className="p-1.5 rounded-md ghp-btn-ghost"
                                 aria-label="Project options"
                               >
                                 <MoreHorizontal size={16} />
                               </button>
-
-                              {openMenuId === project.id && (
-                                <div
-                                  className="absolute right-0 mt-1 w-44 rounded-lg py-1 z-30 ghp-overlay"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <Link
-                                    href={`/admin/projects/${project.id}`}
-                                    className="flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
-                                  >
-                                    <FolderKanban size={14} />
-                                    Open project
-                                  </Link>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      handleToggleStatus(project);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover text-left"
-                                  >
-                                    {project.status === 'open' ? (
-                                      <>
-                                        <Archive size={14} />
-                                        Close project
-                                      </>
-                                    ) : (
-                                      <>
-                                        <RotateCcw size={14} />
-                                        Reopen project
-                                      </>
-                                    )}
-                                  </button>
-                                  <div className="my-1 border-t ghp-border-muted" />
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      handleDelete(project);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-row-hover text-left"
-                                    style={{ color: 'var(--ghp-danger)' }}
-                                  >
-                                    <Trash2 size={14} />
-                                    Delete project
-                                  </button>
-                                </div>
-                              )}
                             </div>
                           </div>
                         </div>
@@ -487,6 +458,58 @@ export default function AdminProjectsPage() {
           )}
         </div>
       </div>
+
+      {openMenu && (
+        <div
+          className="fixed w-44 rounded-lg py-1 z-[110] ghp-overlay"
+          style={{ top: openMenu.top, left: openMenu.left }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Link
+            href={`/admin/projects/${openMenu.project.id}`}
+            onClick={() => setOpenMenu(null)}
+            className="flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
+          >
+            <FolderKanban size={14} />
+            Open project
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              const target = openMenu.project;
+              setOpenMenu(null);
+              handleToggleStatus(target);
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover text-left"
+          >
+            {openMenu.project.status === 'open' ? (
+              <>
+                <Archive size={14} />
+                Close project
+              </>
+            ) : (
+              <>
+                <RotateCcw size={14} />
+                Reopen project
+              </>
+            )}
+          </button>
+          <div className="my-1 border-t ghp-border-muted" />
+          <button
+            type="button"
+            onClick={() => {
+              const target = openMenu.project;
+              setOpenMenu(null);
+              handleDelete(target);
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-row-hover text-left"
+            style={{ color: 'var(--ghp-danger)' }}
+          >
+            <Trash2 size={14} />
+            Delete project
+          </button>
+        </div>
+      )}
 
       <CreateProjectModal
         isOpen={createOpen}

@@ -118,7 +118,7 @@ export default function CreateProjectModal({
   const [selectedTemplate, setSelectedTemplate] = useState<PMProjectTemplate>('kanban');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [seedSamples, setSeedSamples] = useState(true);
+  const [seedSamples, setSeedSamples] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Plus,
   MoreHorizontal,
@@ -86,7 +86,21 @@ export default function TableView({
   const [activeCell, setActiveCell] = useState<CellEditorKey | null>(null);
   const [editingTitleId, setEditingTitleId] = useState<number | null>(null);
   const [editingTitleVal, setEditingTitleVal] = useState('');
-  const [rowMenuId, setRowMenuId] = useState<number | null>(null);
+  const [rowMenu, setRowMenu] = useState<{
+    item: PMItem;
+    top: number;
+    left: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const close = () => setRowMenu(null);
+    window.addEventListener('click', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      window.removeEventListener('click', close);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, []);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [quickAddValues, setQuickAddValues] = useState<Record<string, string>>({});
   const [creatingGroupKey, setCreatingGroupKey] = useState<string | null>(null);
@@ -278,8 +292,9 @@ export default function TableView({
       className="flex-1 overflow-auto ghp-scroll ghp-surface relative"
       onClick={() => {
         setActiveCell(null);
-        setRowMenuId(null);
+        setRowMenu(null);
       }}
+      onScroll={() => setRowMenu(null)}
     >
       <table className="w-full border-collapse text-left text-[13px] min-w-[780px]">
         <thead className="sticky top-0 z-20 ghp-subtle">
@@ -883,71 +898,24 @@ export default function TableView({
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setRowMenuId(rowMenuId === item.id ? null : item.id);
+                              if (rowMenu?.item.id === item.id) {
+                                setRowMenu(null);
+                                return;
+                              }
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const menuH = 148;
+                              const openUp = rect.bottom + menuH > window.innerHeight - 12;
+                              setRowMenu({
+                                item,
+                                top: openUp ? rect.top - menuH - 4 : rect.bottom + 4,
+                                left: Math.max(8, rect.right - 176),
+                              });
                             }}
-                            className="p-1 rounded ghp-btn-ghost opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                            className="p-1 rounded ghp-btn-ghost opacity-50 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                            aria-label="Row options"
                           >
                             <MoreHorizontal size={14} />
                           </button>
-                          {rowMenuId === item.id && (
-                            <div
-                              className="absolute right-2 top-full mt-1 w-44 rounded-lg py-1 z-40 ghp-overlay text-left"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setRowMenuId(null);
-                                  onSelectItem(item);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
-                              >
-                                <Maximize2 size={13} /> Open details
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setRowMenuId(null);
-                                  onUpdateItem(item.id, {
-                                    state: item.state === 'open' ? 'closed' : 'open',
-                                  });
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
-                              >
-                                {item.state === 'open' ? (
-                                  <>
-                                    <CheckCircle2 size={13} /> Close item
-                                  </>
-                                ) : (
-                                  <>
-                                    <CircleDot size={13} /> Reopen item
-                                  </>
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setRowMenuId(null);
-                                  onDuplicateItem(item);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
-                              >
-                                <Copy size={13} /> Duplicate
-                              </button>
-                              <div className="my-1 border-t ghp-border-muted" />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setRowMenuId(null);
-                                  onDeleteItem(item.id);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-row-hover"
-                                style={{ color: 'var(--ghp-danger)' }}
-                              >
-                                <Trash2 size={13} /> Delete from project
-                              </button>
-                            </div>
-                          )}
                         </td>
                       </tr>
                     );
@@ -999,6 +967,72 @@ export default function TableView({
           })}
         </tbody>
       </table>
+
+      {/* Fixed-position Row Action Menu (never clipped by table scroll) */}
+      {rowMenu && (
+        <div
+          className="fixed w-44 rounded-lg py-1 z-[110] ghp-overlay text-left"
+          style={{ top: rowMenu.top, left: rowMenu.left }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              const target = rowMenu.item;
+              setRowMenu(null);
+              onSelectItem(target);
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
+          >
+            <Maximize2 size={13} /> Open details
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const target = rowMenu.item;
+              setRowMenu(null);
+              onUpdateItem(target.id, {
+                state: target.state === 'open' ? 'closed' : 'open',
+              });
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
+          >
+            {rowMenu.item.state === 'open' ? (
+              <>
+                <CheckCircle2 size={13} /> Close item
+              </>
+            ) : (
+              <>
+                <CircleDot size={13} /> Reopen item
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const target = rowMenu.item;
+              setRowMenu(null);
+              onDuplicateItem(target);
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-text ghp-row-hover"
+          >
+            <Copy size={13} /> Duplicate
+          </button>
+          <div className="my-1 border-t ghp-border-muted" />
+          <button
+            type="button"
+            onClick={() => {
+              const target = rowMenu.item;
+              setRowMenu(null);
+              onDeleteItem(target.id);
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs ghp-row-hover"
+            style={{ color: 'var(--ghp-danger)' }}
+          >
+            <Trash2 size={13} /> Delete from project
+          </button>
+        </div>
+      )}
     </div>
   );
 }

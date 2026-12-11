@@ -404,9 +404,9 @@ export class ProjectModel {
         views.push(vRes.rows[0]);
       }
 
-      // Optionally seed starter items so the board/table/roadmap looks immediately rich
+      // Optionally seed starter items only when explicitly requested
       const items: PMItem[] = [];
-      if (input.seed_sample_items !== false) {
+      if (input.seed_sample_items === true) {
         const firstStatus = statusOptions[0].id;
         const midStatus =
           statusOptions.find((o) => o.id === 'status_in_progress')?.id || statusOptions[0].id;

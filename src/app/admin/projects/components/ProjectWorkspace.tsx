@@ -266,9 +266,16 @@ export default function ProjectWorkspace({ initialDetail }: ProjectWorkspaceProp
   };
 
   const handleDeleteItem = async (itemId: number) => {
+    const previousItems = items;
     setItems((prev) => prev.filter((i) => i.id !== itemId));
     if (selectedItemId === itemId) setSelectedItemId(null);
-    await projectApi.deleteItem(project.id, itemId);
+    try {
+      await projectApi.deleteItem(project.id, itemId);
+    } catch (err) {
+      console.error('Failed to delete item:', err);
+      setItems(previousItems);
+      alert('Gagal menghapus item. Silakan coba lagi.');
+    }
   };
 
   const handleDuplicateItem = async (item: PMItem) => {
