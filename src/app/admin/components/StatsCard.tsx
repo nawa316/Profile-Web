@@ -10,44 +10,38 @@ interface StatsCardProps {
   color?: 'blue' | 'purple' | 'indigo';
 }
 
-export default function StatsCard({ 
-  icon: Icon, 
-  title, 
-  value, 
+export default function StatsCard({
+  icon: Icon,
+  title,
+  value,
   subtitle,
-  color = 'blue' 
+  color = 'blue',
 }: StatsCardProps) {
-  const colorClasses = {
-    blue: 'bg-[#6b8af6] text-white',
-    purple: 'bg-[#483D8B] text-white',
-    indigo: 'bg-[#3c45b9] text-white',
-  };
-
-  const bgColorClasses = {
-    blue: 'bg-[#6b8af6]/10',
-    purple: 'bg-[#483D8B]/10',
-    indigo: 'bg-[#3c45b9]/10',
-  };
-
-  const iconColorClasses = {
-    blue: 'text-[#6b8af6]',
-    purple: 'text-[#483D8B]',
-    indigo: 'text-[#3c45b9]',
+  const badgeClasses = {
+    blue: 'bg-[#6b8af6]/15 border-[#6b8af6]/30 text-[#4f6ef2] dark:text-[#8ba6ff]',
+    purple: 'bg-purple-500/15 border-purple-500/30 text-purple-700 dark:text-purple-300',
+    indigo: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-700 dark:text-indigo-300',
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
+    <div className="glass-card-interactive rounded-2xl p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            {title}
+          </p>
+          <p className="text-3xl font-bold text-[var(--text-primary)] mt-2 tabular-nums">
+            {value}
+          </p>
           {subtitle && (
-            <p className="text-xs text-gray-500 mt-1">{subtitle}</p>
+            <p className="text-xs text-[var(--text-muted)] mt-1.5">{subtitle}</p>
           )}
         </div>
-        
-        <div className={`p-3 rounded-lg ${bgColorClasses[color]}`}>
-          <Icon size={24} className={iconColorClasses[color]} />
+
+        <div
+          className={`p-3 rounded-xl border ${badgeClasses[color]} shrink-0`}
+        >
+          <Icon size={22} />
         </div>
       </div>
     </div>

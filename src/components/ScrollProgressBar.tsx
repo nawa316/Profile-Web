@@ -11,7 +11,8 @@ export default function ScrollProgressBar() {
 
   return (
     <motion.div
-      className="fixed top-0 left-0 right-0 h-[3px] bg-[#6b8af6] origin-left z-[60]"
+      data-scroll-progress
+      className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#6b8af6] via-sky-400 to-violet-500 origin-left z-[60] shadow-[0_0_10px_rgba(107,138,246,0.55)]"
       style={{ scaleX }}
     />
   );

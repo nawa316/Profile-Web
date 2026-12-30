@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Header from '../components/Header';
 import DeleteModal from '../components/DeleteModal';
 import { experienceApi } from '@/lib/api';
-import { Plus, Edit2, Trash2, Search, Filter } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search, Filter, Award } from 'lucide-react';
 
 export default function ExperiencesPage() {
   const router = useRouter();
@@ -14,7 +14,11 @@ export default function ExperiencesPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('');
-  const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: number | null; title: string }>({
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    id: number | null;
+    title: string;
+  }>({
     isOpen: false,
     id: null,
     title: '',
@@ -27,18 +31,19 @@ export default function ExperiencesPage() {
 
   useEffect(() => {
     let filtered = experiences;
-    
+
     if (searchTerm) {
-      filtered = filtered.filter(exp =>
-        exp.organization.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        exp.role?.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(
+        (exp) =>
+          exp.organization.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          exp.role?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
-    
+
     if (selectedType) {
-      filtered = filtered.filter(exp => exp.type === selectedType);
+      filtered = filtered.filter((exp) => exp.type === selectedType);
     }
-    
+
     setFilteredExperiences(filtered);
   }, [experiences, searchTerm, selectedType]);
 
@@ -56,7 +61,7 @@ export default function ExperiencesPage() {
 
   const handleDelete = async () => {
     if (!deleteModal.id) return;
-    
+
     setIsDeleting(true);
     try {
       await experienceApi.delete(deleteModal.id);
@@ -81,122 +86,173 @@ export default function ExperiencesPage() {
   const getTypeBadgeColor = (type: string) => {
     switch (type) {
       case 'work':
-        return 'bg-green-100 text-green-800';
+        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
       case 'organization':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-[#6b8af6]/15 text-[#4f6ef2] dark:text-[#a5b8ff] border-[#6b8af6]/30';
       case 'volunteer':
-        return 'bg-purple-100 text-purple-800';
+        return 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-slate-500/15 text-[var(--text-secondary)] border-[var(--glass-border-outer)]';
     }
   };
 
   return (
     <div>
-      <Header title="Experiences" subtitle="Manage your work and organizational experiences" />
-      
-      <div className="p-8">
-        <div className="mb-6 flex flex-col md:flex-row gap-4 justify-between">
-          <div className="flex-1 flex gap-4">
+      <Header
+        title="Experiences"
+        subtitle="Manage your work and organizational experiences"
+      />
+
+      <div className="p-4 md:p-8 max-w-7xl mx-auto">
+        <div className="mb-6 flex flex-col md:flex-row gap-3 md:gap-4 justify-between">
+          <div className="flex-1 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search
+                size={18}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
+              />
               <input
                 type="text"
                 placeholder="Search experiences..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
+                className="w-full pl-10 pr-4 py-2.5 glass-input rounded-xl text-sm"
               />
             </div>
-            
+
             <div className="relative">
-              <Filter size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Filter
+                size={18}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
+              />
               <select
                 value={selectedType}
                 onChange={(e) => setSelectedType(e.target.value)}
-                className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none appearance-none cursor-pointer"
+                className="w-full sm:w-auto pl-10 pr-8 py-2.5 glass-input rounded-xl text-sm appearance-none cursor-pointer"
               >
-                <option value="">All Types</option>
-                <option value="work">Work</option>
-                <option value="organization">Organization</option>
-                <option value="volunteer">Volunteer</option>
+                <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                  All Types
+                </option>
+                <option value="work" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                  Work
+                </option>
+                <option value="organization" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                  Organization
+                </option>
+                <option value="volunteer" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                  Volunteer
+                </option>
               </select>
             </div>
           </div>
-          
+
           <button
+            type="button"
             onClick={() => router.push('/admin/experiences/create')}
-            className="flex items-center gap-2 px-4 py-2 bg-[#3c45b9] text-white rounded-lg hover:bg-[#483D8B] transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 glass-button-primary rounded-xl text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8af6]"
           >
-            <Plus size={20} />
+            <Plus size={18} />
             <span>New Experience</span>
           </button>
         </div>
 
-        {loading ? (
-          <div className="p-12 text-center text-gray-500">Loading...</div>
-        ) : filteredExperiences.length === 0 ? (
-          <div className="p-12 text-center text-gray-500">
-            {searchTerm || selectedType ? 'No experiences found matching your filters' : 'No experiences yet. Create your first one!'}
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {loading ? (
+            <div className="p-12 text-center text-sm text-[var(--text-muted)]">
+              Loading experiences...
+            </div>
+          ) : filteredExperiences.length === 0 ? (
+            <div className="p-12 text-center">
+              <div className="w-12 h-12 rounded-2xl glass-pill-nested flex items-center justify-center mx-auto mb-3 text-[var(--text-muted)]">
+                <Award size={22} />
+              </div>
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                {searchTerm || selectedType
+                  ? 'No experiences found matching your filters'
+                  : 'No experiences yet'}
+              </p>
+              <p className="text-xs text-[var(--text-muted)] mt-1">
+                {searchTerm || selectedType
+                  ? 'Try adjusting your search or type filter.'
+                  : 'Add your first experience to build your timeline.'}
+              </p>
+            </div>
+          ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-[var(--glass-bg-subtle)] border-b border-[var(--glass-border-outer)]">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                       Organization
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                       Role
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                       Type
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                       Period
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3.5 text-right text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="divide-y divide-[var(--glass-border-outer)]">
                   {filteredExperiences.map((exp) => (
-                    <tr key={exp.id} className="hover:bg-gray-50 transition-colors">
+                    <tr
+                      key={exp.id}
+                      className="hover:bg-[var(--glass-bg-subtle)] transition-colors"
+                    >
                       <td className="px-6 py-4">
                         <div>
-                          <p className="font-medium text-gray-900">{exp.organization}</p>
+                          <p className="font-semibold text-sm text-[var(--text-primary)]">
+                            {exp.organization}
+                          </p>
                           {exp.location && (
-                            <p className="text-sm text-gray-500">{exp.location}</p>
+                            <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                              {exp.location}
+                            </p>
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
+                      <td className="px-6 py-4 text-sm text-[var(--text-secondary)]">
                         {exp.role}
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTypeBadgeColor(exp.type)}`}>
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border capitalize ${getTypeBadgeColor(
+                            exp.type
+                          )}`}
+                        >
                           {exp.type}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-500">
+                      <td className="px-6 py-4 text-sm text-[var(--text-muted)] whitespace-nowrap">
                         {formatDate(exp.start_date)} - {formatDate(exp.end_date)}
                       </td>
-                      <td className="px-6 py-4 text-right text-sm font-medium">
+                      <td className="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
                         <button
+                          type="button"
                           onClick={() => router.push(`/admin/experiences/${exp.id}/edit`)}
-                          className="text-[#3c45b9] hover:text-[#483D8B] mr-4 inline-flex items-center gap-1"
+                          className="text-[#4f6ef2] dark:text-[#8ba6ff] hover:underline mr-4 inline-flex items-center gap-1"
                         >
-                          <Edit2 size={16} />
+                          <Edit2 size={15} />
                           Edit
                         </button>
                         <button
-                          onClick={() => setDeleteModal({ isOpen: true, id: exp.id, title: exp.organization })}
-                          className="text-red-600 hover:text-red-900 inline-flex items-center gap-1"
+                          type="button"
+                          onClick={() =>
+                            setDeleteModal({
+                              isOpen: true,
+                              id: exp.id,
+                              title: exp.organization,
+                            })
+                          }
+                          className="text-red-600 dark:text-red-400 hover:underline inline-flex items-center gap-1"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                           Delete
                         </button>
                       </td>
@@ -205,10 +261,10 @@ export default function ExperiencesPage() {
                 </tbody>
               </table>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        <div className="mt-4 text-sm text-gray-500">
+        <div className="mt-4 text-xs text-[var(--text-muted)]">
           Showing {filteredExperiences.length} of {experiences.length} experiences
         </div>
       </div>

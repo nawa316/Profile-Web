@@ -20,15 +20,17 @@ export default function ScrollToTop() {
     <AnimatePresence>
       {visible && (
         <motion.button
-          initial={{ opacity: 0, scale: 0.5 }}
+          data-scroll-top
+          type="button"
+          initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.5 }}
+          exit={{ opacity: 0, scale: 0.6 }}
           transition={{ duration: 0.2 }}
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-[#6b8af6] text-white shadow-lg hover:bg-[#5271df] hover:shadow-xl hover:-translate-y-1 transition-all flex items-center justify-center cursor-pointer"
+          className="fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full glass-nav text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:scale-105 hover:-translate-y-0.5 transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8af6]"
           aria-label="Scroll to top"
         >
-          <FaArrowUp />
+          <FaArrowUp className="w-4 h-4" />
         </motion.button>
       )}
     </AnimatePresence>

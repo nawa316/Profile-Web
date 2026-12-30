@@ -28,23 +28,26 @@ export default function PortfolioDetailClient({ portfolio }: PortfolioDetailClie
 
   return (
     <>
-      <div className="min-h-screen bg-slate-50 text-slate-900 pt-24 pb-20">
+      <div className="min-h-screen bg-transparent text-[var(--text-primary)] pt-28 pb-24">
         <Navbar />
-        
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
           {/* Back Button */}
-          <Link href="/portofolio" className="inline-flex items-center gap-2 text-slate-500 hover:text-[#6b8af6] transition-colors mb-8 group">
+          <Link
+            href="/portofolio"
+            className="inline-flex items-center gap-2 glass-pill px-4 py-2 rounded-full text-sm text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors mb-8 group"
+          >
             <FaArrowLeft className="group-hover:-translate-x-1 transition-transform" />
             <span className="font-medium">{t("Back to Portfolio") || "Back to Portfolio"}</span>
           </Link>
 
           {/* Header */}
-          <header className="mb-12 bg-white border border-slate-200 p-8 rounded-3xl shadow-sm">
+          <header className="mb-8 glass-panel p-6 md:p-9 rounded-3xl">
             <div className="flex flex-col gap-8">
               {/* Main Image */}
-              <div className="w-full h-64 md:h-96 rounded-2xl bg-gradient-to-br from-[#6b8af6] to-[#3c45b9] p-2 flex items-center justify-center flex-shrink-0 relative overflow-hidden">
+              <div className="w-full h-64 md:h-96 rounded-2xl bg-gradient-to-br from-[#6b8af6]/90 to-[#3c45b9]/95 p-1.5 flex items-center justify-center flex-shrink-0 relative overflow-hidden">
                 {portfolio.image ? (
-                  <div 
+                  <div
                     className="relative w-full h-full cursor-pointer group rounded-xl overflow-hidden"
                     onClick={() => openModal(portfolio.image!)}
                   >
@@ -54,8 +57,10 @@ export default function PortfolioDetailClient({ portfolio }: PortfolioDetailClie
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <span className="text-white text-sm font-medium bg-black/50 px-4 py-2 rounded-full">{t("Click to enlarge")}</span>
+                    <div className="absolute inset-0 bg-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                      <span className="text-white text-sm font-medium bg-black/60 px-4 py-2 rounded-full">
+                        {t("Click to enlarge")}
+                      </span>
                     </div>
                   </div>
                 ) : (
@@ -67,30 +72,30 @@ export default function PortfolioDetailClient({ portfolio }: PortfolioDetailClie
 
               <div className="flex-grow">
                 <div className="flex flex-wrap items-center gap-3 mb-4">
-                  <span className="px-4 py-1.5 border rounded-full text-sm font-medium bg-blue-500/10 text-blue-600 border-blue-200/40 flex items-center gap-2">
-                    <FaTag className="text-blue-500" />
+                  <span className="px-4 py-1.5 border rounded-full text-xs font-semibold bg-[#6b8af6]/15 text-[var(--accent-deep)] dark:text-[#a5b8ff] border-[#6b8af6]/30 inline-flex items-center gap-2">
+                    <FaTag className="text-[var(--accent-primary)]" />
                     <Translate text={portfolio.category} />
                   </span>
                 </div>
 
-                <h1 className="dm_serif_text text-4xl md:text-5xl text-slate-800 mb-6 leading-tight">
+                <h1 className="dm_serif_text text-3xl md:text-5xl text-[var(--text-primary)] mb-5 leading-tight">
                   <Translate text={portfolio.title} />
                 </h1>
-                
-                <p className="text-slate-600 text-lg leading-relaxed max-w-4xl whitespace-pre-wrap mb-8">
+
+                <p className="text-[var(--text-secondary)] text-base md:text-lg leading-relaxed max-w-4xl whitespace-pre-wrap mb-8">
                   <Translate text={portfolio.description} />
                 </p>
 
                 {/* Links */}
-                <div className="flex flex-wrap gap-4 pt-6 border-t border-slate-200">
+                <div className="flex flex-wrap gap-3.5 pt-6 border-t border-[var(--glass-border-outer)]">
                   {portfolio.github && (
                     <a
                       href={portfolio.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 transition-colors rounded-full text-slate-700 font-medium border border-slate-200"
+                      className="inline-flex items-center gap-2 px-6 py-3 glass-button rounded-full font-semibold text-sm"
                     >
-                      <FaGithub size={20} className="text-slate-600" />
+                      <FaGithub size={18} />
                       <span>{t("View Source Code")}</span>
                     </a>
                   )}
@@ -99,9 +104,9 @@ export default function PortfolioDetailClient({ portfolio }: PortfolioDetailClie
                       href={portfolio.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-[#6b8af6] hover:bg-[#5271df] transition-colors rounded-full text-white font-medium shadow-md shadow-[#6b8af6]/25"
+                      className="inline-flex items-center gap-2 px-6 py-3 glass-button-primary rounded-full font-semibold text-sm"
                     >
-                      <FaExternalLinkAlt size={18} />
+                      <FaExternalLinkAlt size={15} />
                       <span>{t("Live Demo")}</span>
                     </a>
                   )}
@@ -112,13 +117,15 @@ export default function PortfolioDetailClient({ portfolio }: PortfolioDetailClie
 
           {/* Technologies Section */}
           {portfolio.technologies && portfolio.technologies.length > 0 && (
-            <div className="mb-12 bg-white border border-slate-200 p-8 rounded-3xl shadow-sm">
-              <h3 className="text-2xl dm_serif_text text-slate-800 mb-6">{t("Technologies Used")}</h3>
-              <div className="flex flex-wrap gap-3">
+            <div className="mb-12 glass-panel p-6 md:p-8 rounded-3xl">
+              <h3 className="text-2xl dm_serif_text text-[var(--text-primary)] mb-5">
+                {t("Technologies Used")}
+              </h3>
+              <div className="flex flex-wrap gap-2.5">
                 {portfolio.technologies.map((tech) => (
                   <span
                     key={tech}
-                    className="px-4 py-2 bg-[#6b8af6]/10 text-[#6b8af6] rounded-xl font-medium border border-[#6b8af6]/10"
+                    className="px-4 py-1.5 bg-[#6b8af6]/15 text-[var(--accent-deep)] dark:text-[#a5b8ff] rounded-full text-sm font-medium border border-[#6b8af6]/25"
                   >
                     {t(tech)}
                   </span>
@@ -126,14 +133,13 @@ export default function PortfolioDetailClient({ portfolio }: PortfolioDetailClie
               </div>
             </div>
           )}
-
         </main>
       </div>
 
-      <ImageModal 
-        isOpen={isModalOpen} 
-        onClose={closeModal} 
-        imageUrl={selectedImage} 
+      <ImageModal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        imageUrl={selectedImage}
         altText="Portfolio Photo"
       />
     </>

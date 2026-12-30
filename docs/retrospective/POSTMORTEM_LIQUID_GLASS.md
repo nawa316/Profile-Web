@@ -1,0 +1,1 @@
+Post-mortem & retrospective terstruktur untuk proyek Profile-Web (Apple Liquid Glass Redesign) mencakup metrik proyek, analisis 5 Whys (BUG-01, BUG-02, sandbox/CI), hal yang berjalan baik, dan klasifikasi pembaruan SOP.

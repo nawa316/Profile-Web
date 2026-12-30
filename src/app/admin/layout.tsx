@@ -15,7 +15,7 @@ export default function AdminLayout({
   useEffect(() => {
     // Check authentication
     const isAuthenticated = localStorage.getItem('adminAuth') === 'true';
-    
+
     if (!isAuthenticated) {
       router.push('/login');
     }
@@ -30,9 +30,9 @@ export default function AdminLayout({
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-gray-50 transition-colors duration-250">
+    <div className="flex min-h-screen bg-transparent text-[var(--text-primary)] transition-colors duration-200">
       <Sidebar />
-      <main className="flex-1 overflow-x-hidden">
+      <main className="flex-1 min-w-0 overflow-x-hidden">
         {children}
       </main>
     </div>

@@ -128,19 +128,13 @@ export default function ProfileCard({ photoUrl, name = "Awan" }: ProfileCardProp
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
-        <div
-          className="bg-white rounded-2xl overflow-visible border border-slate-100 flex flex-col items-center p-4 pt-7 relative"
-          style={{
-            boxShadow:
-              "0 24px 60px rgba(0,0,0,0.10), 0 8px 20px rgba(0,0,0,0.07), 0 2px 6px rgba(0,0,0,0.05)",
-          }}
-        >
+        <div className="glass-elevated rounded-2xl overflow-visible flex flex-col items-center p-4 pt-7 relative">
           <div
-            className="absolute -top-0 left-1/2 -translate-x-1/2 w-14 h-3 bg-slate-100 rounded-full border border-slate-200"
-            style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,0.15)" }}
+            className="absolute top-1.5 left-1/2 -translate-x-1/2 w-14 h-2.5 bg-slate-900/15 dark:bg-white/20 rounded-full border border-[var(--glass-border)]"
+            style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,0.18)" }}
           />
           <div
-            className="relative w-full rounded-xl overflow-hidden mb-4 bg-slate-100"
+            className="relative w-full rounded-xl overflow-hidden mb-4 bg-slate-200/50 dark:bg-slate-800/50 border border-[var(--glass-border)]"
             style={{
               aspectRatio: "3/4",
               transform: "translateZ(22px)",
@@ -156,18 +150,18 @@ export default function ProfileCard({ photoUrl, name = "Awan" }: ProfileCardProp
             />
           </div>
           <div className="text-center" style={{ transform: "translateZ(16px)" }}>
-            <h3 className="dm_serif_text text-2xl text-slate-800 uppercase tracking-widest leading-tight">
+            <h3 className="dm_serif_text text-2xl text-[var(--text-primary)] uppercase tracking-widest leading-tight">
               {name}
             </h3>
           </div>
           <div
-            className="flex justify-center gap-[3px] opacity-[0.18]"
+            className="flex justify-center gap-[3px] mt-1.5"
             style={{ transform: "translateZ(10px)" }}
           >
             {[1, 2, 1, 3, 1, 2, 1, 2, 1, 1, 2].map((w, i) => (
               <div
                 key={i}
-                className="h-7 bg-slate-900 rounded-sm"
+                className="h-7 bg-slate-900/20 dark:bg-white/25 rounded-sm"
                 style={{ width: w * 3 }}
               />
             ))}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '../../components/Header';
 import TagInput from '../../components/TagInput';
@@ -87,22 +87,23 @@ export default function CreateBlogPage() {
   return (
     <div>
       <Header title="Create Blog" subtitle="Add a new blog post" />
-      
-      <div className="p-8">
-        <div className="max-w-4xl">
+
+      <div className="p-4 md:p-8">
+        <div className="max-w-4xl mx-auto">
           <button
+            type="button"
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-6 transition-colors"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
             <span>Back to Blogs</span>
           </button>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-panel rounded-3xl p-6 md:p-8">
             <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
               {/* Title */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Title *
                 </label>
                 <input
@@ -111,62 +112,68 @@ export default function CreateBlogPage() {
                   value={formData.title}
                   onChange={(e) => {
                     const title = e.target.value;
-                    setFormData(prev => ({
+                    setFormData((prev) => ({
                       ...prev,
                       title,
                       slug: generateSlug(title),
                     }));
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                   placeholder="Enter blog title"
                 />
               </div>
 
               {/* Slug */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Slug *
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.slug}
-                  onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, slug: e.target.value }))
+                  }
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                   placeholder="blog-url-slug"
                 />
-                <p className="text-xs text-gray-500 mt-1">Auto-generated from title, but you can edit it</p>
+                <p className="text-xs text-[var(--text-muted)] mt-1.5">
+                  Auto-generated from title, but you can edit it
+                </p>
               </div>
 
               {/* Excerpt */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Excerpt
                 </label>
                 <textarea
                   value={formData.excerpt}
-                  onChange={(e) => setFormData(prev => ({ ...prev, excerpt: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, excerpt: e.target.value }))
+                  }
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                   placeholder="Short summary of the blog post"
                 />
               </div>
 
               {/* Content */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Content *
                 </label>
                 <MarkdownEditor
                   value={formData.content}
-                  onChange={(content) => setFormData(prev => ({ ...prev, content }))}
+                  onChange={(content) => setFormData((prev) => ({ ...prev, content }))}
                   placeholder="Write your blog content here (supports Markdown)"
                 />
               </div>
 
               {/* Image Upload */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Image Upload
                 </label>
                 <input
@@ -174,63 +181,71 @@ export default function CreateBlogPage() {
                   accept="image/*"
                   onChange={(e) => {
                     if (e.target.files && e.target.files[0]) {
-                      setFormData(prev => ({ ...prev, imageFile: e.target.files![0] }));
+                      setFormData((prev) => ({ ...prev, imageFile: e.target.files![0] }));
                     }
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
+                  className="w-full px-3.5 py-2 glass-input rounded-xl text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#6b8af6]/15 file:text-[#4f6ef2] dark:file:text-[#a5b8ff] hover:file:bg-[#6b8af6]/25"
                 />
                 {formData.image && !formData.imageFile && (
-                  <p className="mt-2 text-sm text-gray-500">Current image URL: {formData.image}</p>
+                  <p className="mt-2 text-xs text-[var(--text-muted)]">
+                    Current image URL: {formData.image}
+                  </p>
                 )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Author */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Author *
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.author}
-                    onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, author: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                   />
                 </div>
 
                 {/* Category */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Category *
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.category}
-                    onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, category: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                     placeholder="e.g., Technology, Career, Design"
                   />
                 </div>
 
                 {/* Published Date */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Published Date *
                   </label>
                   <input
                     type="date"
                     required
                     value={formData.published_at}
-                    onChange={(e) => setFormData(prev => ({ ...prev, published_at: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, published_at: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm dark:[color-scheme:dark]"
                   />
                 </div>
 
                 {/* Read Time */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Read Time (minutes) *
                   </label>
                   <input
@@ -238,8 +253,13 @@ export default function CreateBlogPage() {
                     required
                     min="1"
                     value={formData.read_time}
-                    onChange={(e) => setFormData(prev => ({ ...prev, read_time: parseInt(e.target.value) }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        read_time: parseInt(e.target.value),
+                      }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                   />
                 </div>
               </div>
@@ -248,16 +268,16 @@ export default function CreateBlogPage() {
               <TagInput
                 label="Tags"
                 value={formData.tags}
-                onChange={(tags) => setFormData(prev => ({ ...prev, tags }))}
+                onChange={(tags) => setFormData((prev) => ({ ...prev, tags }))}
                 placeholder="Add tag (e.g., Web Development)"
               />
 
               {/* Actions */}
-              <div className="flex gap-4 pt-6 border-t border-gray-200">
+              <div className="flex flex-wrap gap-3 pt-6 border-t border-[var(--glass-border-outer)]">
                 <button
                   type="button"
                   onClick={() => router.back()}
-                  className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-5 py-2.5 glass-button rounded-xl text-sm font-medium"
                 >
                   Cancel
                 </button>
@@ -265,7 +285,7 @@ export default function CreateBlogPage() {
                   type="button"
                   disabled={isLoading}
                   onClick={() => handleSubmit('draft')}
-                  className="px-6 py-2 border border-[#6b8af6] text-[#6b8af6] hover:bg-[#6b8af6]/5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-5 py-2.5 rounded-xl text-sm font-medium border border-[#6b8af6]/45 bg-[#6b8af6]/10 text-[#4f6ef2] dark:text-[#a5b8ff] hover:bg-[#6b8af6]/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Save as Draft
                 </button>
@@ -273,9 +293,9 @@ export default function CreateBlogPage() {
                   type="button"
                   disabled={isLoading}
                   onClick={() => handleSubmit('published')}
-                  className="flex items-center gap-2 px-6 py-2 bg-[#6b8af6] text-white rounded-lg hover:bg-[#3c45b9] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 glass-button-primary rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Save size={20} />
+                  <Save size={18} />
                   <span>Publish</span>
                 </button>
               </div>

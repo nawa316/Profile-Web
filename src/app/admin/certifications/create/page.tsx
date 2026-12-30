@@ -85,156 +85,175 @@ export default function CreateCertificationPage() {
   return (
     <div>
       <Header title="Create Certification" subtitle="Add a new certification" />
-      <div className="p-8 max-w-2xl">
-        <button
-          onClick={() => router.back()}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
-        >
-          <ArrowLeft size={20} />
-          <span>Back to Certifications</span>
-        </button>
+      <div className="p-4 md:p-8">
+        <div className="max-w-2xl mx-auto">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-6 transition-colors"
+          >
+            <ArrowLeft size={18} />
+            <span>Back to Certifications</span>
+          </button>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Certification Name *
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.name}
-                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
-                placeholder="e.g., AWS Certified Solutions Architect"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Issuer *
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.issuer}
-                onChange={(e) => setFormData(prev => ({ ...prev, issuer: e.target.value }))}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
-                placeholder="e.g., Amazon Web Services"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
+          <div className="glass-panel rounded-3xl p-6 md:p-8">
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Issue Date *
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Certification Name *
                 </label>
                 <input
-                  type="date"
+                  type="text"
                   required
-                  value={formData.date}
-                  onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                  value={formData.name}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                  placeholder="e.g., AWS Certified Solutions Architect"
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Expiry Date
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Issuer *
                 </label>
                 <input
-                  type="date"
-                  value={formData.expiry_date}
-                  onChange={(e) => setFormData(prev => ({ ...prev, expiry_date: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                  type="text"
+                  required
+                  value={formData.issuer}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, issuer: e.target.value }))}
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                  placeholder="e.g., Amazon Web Services"
                 />
-                <p className="mt-1 text-xs text-gray-500">Leave empty if no expiry</p>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Credential URL
-              </label>
-              <input
-                type="url"
-                value={formData.credential_url}
-                onChange={(e) => setFormData(prev => ({ ...prev, credential_url: e.target.value }))}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
-                placeholder="https://www.credential-url.com/verify/..."
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Description
-              </label>
-              <textarea
-                value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
-                rows={3}
-                placeholder="Brief description of the certification..."
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Certificate File
-              </label>
-              {filePreview ? (
-                <div className="relative inline-block">
-                  <img src={filePreview} alt="Preview" className="max-h-40 rounded-lg border border-gray-200" />
-                  <button
-                    type="button"
-                    onClick={removeFile}
-                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                  >
-                    <X size={14} />
-                  </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                    Issue Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={formData.date}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, date: e.target.value }))}
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm dark:[color-scheme:dark]"
+                  />
                 </div>
-              ) : file ? (
-                <div className="flex items-center gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                  <FileText size={20} className="text-gray-500" />
-                  <span className="text-sm text-gray-700 flex-1 truncate">{file.name}</span>
-                  <button
-                    type="button"
-                    onClick={removeFile}
-                    className="text-red-500 hover:text-red-700"
-                  >
-                    <X size={16} />
-                  </button>
+                <div>
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                    Expiry Date
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.expiry_date}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, expiry_date: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm dark:[color-scheme:dark]"
+                  />
+                  <p className="mt-1.5 text-xs text-[var(--text-muted)]">
+                    Leave empty if no expiry
+                  </p>
                 </div>
-              ) : (
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Credential URL
+                </label>
                 <input
-                  type="file"
-                  accept="image/*,.pdf"
-                  onChange={handleFileChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                  type="url"
+                  value={formData.credential_url}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, credential_url: e.target.value }))
+                  }
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                  placeholder="https://www.credential-url.com/verify/..."
                 />
-              )}
-              <p className="mt-2 text-xs text-gray-500">
-                Upload the certificate as an image (PNG, JPG) or PDF file.
-              </p>
-            </div>
+              </div>
 
-            <div className="flex gap-4 pt-6 border-t border-gray-200">
-              <button
-                type="button"
-                onClick={() => router.back()}
-                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex items-center gap-2 px-6 py-2 bg-[#3c45b9] text-white rounded-lg hover:bg-[#483D8B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Save size={20} />
-                <span>{loading ? 'Saving...' : 'Create Certification'}</span>
-              </button>
-            </div>
-          </form>
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Description
+                </label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, description: e.target.value }))
+                  }
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                  rows={3}
+                  placeholder="Brief description of the certification..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Certificate File
+                </label>
+                {filePreview ? (
+                  <div className="relative inline-block">
+                    <img
+                      src={filePreview}
+                      alt="Preview"
+                      className="max-h-40 rounded-xl border border-[var(--glass-border-outer)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={removeFile}
+                      aria-label="Remove file"
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 shadow"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : file ? (
+                  <div className="flex items-center gap-3 p-3 glass-pill-nested rounded-xl">
+                    <FileText size={20} className="text-[var(--text-muted)] shrink-0" />
+                    <span className="text-sm text-[var(--text-primary)] flex-1 truncate">
+                      {file.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={removeFile}
+                      aria-label="Remove file"
+                      className="text-red-500 dark:text-red-400 hover:text-red-600"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <input
+                    type="file"
+                    accept="image/*,.pdf"
+                    onChange={handleFileChange}
+                    className="w-full px-3.5 py-2 glass-input rounded-xl text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#6b8af6]/15 file:text-[#4f6ef2] dark:file:text-[#a5b8ff] hover:file:bg-[#6b8af6]/25"
+                  />
+                )}
+                <p className="mt-2 text-xs text-[var(--text-muted)]">
+                  Upload the certificate as an image (PNG, JPG) or PDF file.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-3 pt-6 border-t border-[var(--glass-border-outer)]">
+                <button
+                  type="button"
+                  onClick={() => router.back()}
+                  className="px-5 py-2.5 glass-button rounded-xl text-sm font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 glass-button-primary rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Save size={18} />
+                  <span>{loading ? 'Saving...' : 'Create Certification'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </div>
