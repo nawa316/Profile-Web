@@ -2,7 +2,8 @@
 
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, User } from 'lucide-react';
+import Link from 'next/link';
+import { Lock, User, AlertCircle, Loader2, ArrowLeft } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -28,62 +29,88 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#6b8af6] via-[#3c45b9] to-[#483D8B] p-4">
+    <div className="min-h-screen bg-transparent text-[var(--text-primary)] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        {/* Logo/Brand */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white dm_serif_text mb-2">
-            Admin Panel
-          </h1>
-          <p className="text-white/80">Profile Web Management</p>
+        {/* Back to site */}
+        <div className="mb-6 flex justify-center">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 glass-pill px-4 py-1.5 rounded-full text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8af6]"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Portfolio</span>
+          </Link>
         </div>
 
-        {/* Login Form */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 dm_serif_text">
+        {/* Logo / Brand */}
+        <div className="text-center mb-7">
+          <h1 className="text-4xl md:text-5xl font-bold text-[var(--text-primary)] dm_serif_text mb-2">
+            Admin Panel<span className="text-[var(--accent-primary)]">.</span>
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">Profile Web Management</p>
+        </div>
+
+        {/* Liquid Glass Login Modal Card */}
+        <div className="glass-elevated rounded-3xl p-7 sm:p-8">
+          <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-1 dm_serif_text">
             Sign In
           </h2>
+          <div className="w-10 h-1 bg-[#6b8af6] rounded-full mb-6" />
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-600">{error}</p>
+            <div
+              role="alert"
+              className="mb-5 flex items-start gap-2.5 p-3.5 rounded-2xl border border-red-500/35 bg-red-500/15 text-red-700 dark:text-red-300"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <p className="text-sm font-medium">{error}</p>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="login-username"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2"
+              >
                 Username
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User size={20} className="text-gray-400" />
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                  <User size={18} className="text-[var(--text-muted)]" />
                 </div>
                 <input
+                  id="login-username"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none transition-colors"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl glass-input text-sm md:text-base"
                   placeholder="Enter your username"
+                  autoComplete="username"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2"
+              >
                 Password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock size={20} className="text-gray-400" />
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                  <Lock size={18} className="text-[var(--text-muted)]" />
                 </div>
                 <input
+                  id="login-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none transition-colors"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl glass-input text-sm md:text-base"
                   placeholder="Enter your password"
+                  autoComplete="current-password"
                   required
                 />
               </div>
@@ -92,9 +119,17 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-[#6b8af6] text-white py-3 rounded-lg font-medium hover:bg-[#3c45b9] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-busy={isLoading}
+              className="w-full glass-button-primary py-3.5 rounded-xl font-semibold text-sm md:text-base inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8af6]"
             >
-              {isLoading ? 'Signing in...' : 'Sign In'}
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <span>Sign In</span>
+              )}
             </button>
           </form>
         </div>

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import Header from '../../components/Header';
 import { achievementApi } from '@/lib/api';
+import { ArrowLeft, Save } from 'lucide-react';
 
 export default function CreateAchievementPage() {
   const router = useRouter();
@@ -15,7 +16,7 @@ export default function CreateAchievementPage() {
     try {
       await achievementApi.create({
         ...data,
-        year: parseInt(data.year, 10)
+        year: parseInt(data.year, 10),
       });
       router.push('/admin/achievements');
     } catch (e: any) {
@@ -28,25 +29,74 @@ export default function CreateAchievementPage() {
   return (
     <div>
       <Header title="Create Achievement" subtitle="Add new achievement" />
-      <div className="p-8 max-w-2xl">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 bg-white p-6 rounded-lg shadow">
-          <div>
-            <label className="block mb-1 capitalize">Title</label>
-            <input type="text" required {...register('title')} className="w-full p-2 border rounded" />
+      <div className="p-4 md:p-8">
+        <div className="max-w-2xl mx-auto">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-6 transition-colors"
+          >
+            <ArrowLeft size={18} />
+            <span>Back to Achievements</span>
+          </button>
+
+          <div className="glass-panel rounded-3xl p-6 md:p-8">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  {...register('title')}
+                  placeholder="Enter achievement title"
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Year *
+                </label>
+                <input
+                  type="number"
+                  required
+                  {...register('year')}
+                  placeholder="e.g., 2025"
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Description
+                </label>
+                <textarea
+                  {...register('description')}
+                  placeholder="Describe this achievement..."
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                  rows={4}
+                />
+              </div>
+              <div className="flex flex-wrap gap-3 pt-6 border-t border-[var(--glass-border-outer)]">
+                <button
+                  type="button"
+                  onClick={() => router.back()}
+                  className="px-5 py-2.5 glass-button rounded-xl text-sm font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 glass-button-primary rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Save size={18} />
+                  <span>{loading ? 'Saving...' : 'Save Achievement'}</span>
+                </button>
+              </div>
+            </form>
           </div>
-          <div>
-            <label className="block mb-1 capitalize">Year</label>
-            <input type="number" required {...register('year')} className="w-full p-2 border rounded" />
-          </div>
-          <div>
-            <label className="block mb-1 capitalize">Description</label>
-            <textarea {...register('description')} className="w-full p-2 border rounded" rows={4} />
-          </div>
-          <div className="flex gap-4 pt-4">
-            <button type="button" onClick={() => router.back()} className="px-4 py-2 border rounded">Cancel</button>
-            <button type="submit" disabled={loading} className="px-4 py-2 bg-[#3c45b9] text-white rounded">{loading ? 'Saving...' : 'Save'}</button>
-          </div>
-        </form>
+        </div>
       </div>
     </div>
   );

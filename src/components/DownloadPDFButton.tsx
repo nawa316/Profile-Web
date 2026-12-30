@@ -13,7 +13,11 @@ interface DownloadPDFButtonProps {
   profileData: Profile | null;
 }
 
-export default function DownloadPDFButton({ portfolioData, experienceData, profileData }: DownloadPDFButtonProps) {
+export default function DownloadPDFButton({
+  portfolioData,
+  experienceData,
+  profileData,
+}: DownloadPDFButtonProps) {
   const { t } = useLanguage();
   const [isGenerating, setIsGenerating] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -43,15 +47,16 @@ export default function DownloadPDFButton({ portfolioData, experienceData, profi
     onPrintError: () => {
       setIsGenerating(false);
       alert(t("Failed to generate PDF. Please try again later."));
-    }
+    },
   });
 
   return (
     <>
       <button
+        type="button"
         onClick={() => handlePrint()}
         disabled={isGenerating}
-        className="flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold shadow-lg transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+        className="inline-flex items-center gap-2 px-6 py-3 glass-button-primary rounded-full font-semibold text-sm md:text-base cursor-pointer active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8af6]"
       >
         {isGenerating ? (
           <>
@@ -68,10 +73,10 @@ export default function DownloadPDFButton({ portfolioData, experienceData, profi
 
       {/* Hidden PDF Template Container */}
       <div className="hidden">
-        <PDFTemplate 
-          ref={contentRef} 
-          portfolioData={portfolioData} 
-          experienceData={experienceData} 
+        <PDFTemplate
+          ref={contentRef}
+          portfolioData={portfolioData}
+          experienceData={experienceData}
           profileData={profileData}
         />
       </div>

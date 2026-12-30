@@ -5,7 +5,15 @@ import { useRouter } from 'next/navigation';
 import Header from '../components/Header';
 import DeleteModal from '../components/DeleteModal';
 import { certificationApi } from '@/lib/api';
-import { Plus, Edit2, Trash2, Search, FileText, ExternalLink } from 'lucide-react';
+import {
+  Plus,
+  Edit2,
+  Trash2,
+  Search,
+  FileText,
+  ExternalLink,
+  BadgeCheck,
+} from 'lucide-react';
 
 export default function CertificationsPage() {
   const router = useRouter();
@@ -13,7 +21,11 @@ export default function CertificationsPage() {
   const [filteredData, setFilteredData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: number | null; title: string }>({
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    id: number | null;
+    title: string;
+  }>({
     isOpen: false,
     id: null,
     title: '',
@@ -27,10 +39,14 @@ export default function CertificationsPage() {
   useEffect(() => {
     let filtered = data;
     if (searchTerm) {
-      filtered = filtered.filter(item =>
-        (item.name && item.name.toString().toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (item.issuer && item.issuer.toString().toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (item.description && item.description.toString().toLowerCase().includes(searchTerm.toLowerCase()))
+      filtered = filtered.filter(
+        (item) =>
+          (item.name &&
+            item.name.toString().toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (item.issuer &&
+            item.issuer.toString().toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (item.description &&
+            item.description.toString().toLowerCase().includes(searchTerm.toLowerCase()))
       );
     }
     setFilteredData(filtered);
@@ -50,7 +66,7 @@ export default function CertificationsPage() {
 
   const handleDelete = async () => {
     if (!deleteModal.id) return;
-    
+
     setIsDeleting(true);
     try {
       await certificationApi.delete(deleteModal.id);
@@ -75,62 +91,89 @@ export default function CertificationsPage() {
   return (
     <div>
       <Header title="Certifications" subtitle="Manage your certifications" />
-      
-      <div className="p-8">
-        <div className="mb-6 flex flex-col md:flex-row gap-4 justify-between">
-          <div className="flex-1 flex gap-4">
-            <div className="relative flex-1 max-w-md">
-              <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search certifications..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
-              />
-            </div>
+
+      <div className="p-4 md:p-8 max-w-7xl mx-auto">
+        <div className="mb-6 flex flex-col md:flex-row gap-3 md:gap-4 justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search
+              size={18}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
+            />
+            <input
+              type="text"
+              placeholder="Search certifications..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 glass-input rounded-xl text-sm"
+            />
           </div>
-          
+
           <button
+            type="button"
             onClick={() => router.push('/admin/certifications/create')}
-            className="flex items-center gap-2 px-4 py-2 bg-[#3c45b9] text-white rounded-lg hover:bg-[#483D8B] transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 glass-button-primary rounded-xl text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8af6]"
           >
-            <Plus size={20} />
+            <Plus size={18} />
             <span>New Certification</span>
           </button>
         </div>
 
-        {loading ? (
-          <div className="p-12 text-center text-gray-500">Loading...</div>
-        ) : filteredData.length === 0 ? (
-          <div className="p-12 text-center text-gray-500">
-            {searchTerm ? 'No items found matching your search' : 'No items yet. Create your first one!'}
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {loading ? (
+            <div className="p-12 text-center text-sm text-[var(--text-muted)]">
+              Loading certifications...
+            </div>
+          ) : filteredData.length === 0 ? (
+            <div className="p-12 text-center">
+              <div className="w-12 h-12 rounded-2xl glass-pill-nested flex items-center justify-center mx-auto mb-3 text-[var(--text-muted)]">
+                <BadgeCheck size={22} />
+              </div>
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                {searchTerm ? 'No items found matching your search' : 'No certifications yet'}
+              </p>
+              <p className="text-xs text-[var(--text-muted)] mt-1">
+                {searchTerm
+                  ? 'Try adjusting your search query.'
+                  : 'Add your first certification to showcase your credentials.'}
+              </p>
+            </div>
+          ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-[var(--glass-bg-subtle)] border-b border-[var(--glass-border-outer)]">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Certification Name</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issuer</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">File</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      Certification Name
+                    </th>
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      Issuer
+                    </th>
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      Date
+                    </th>
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      File
+                    </th>
+                    <th className="px-6 py-3.5 text-right text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="divide-y divide-[var(--glass-border-outer)]">
                   {filteredData.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+                    <tr
+                      key={item.id}
+                      className="hover:bg-[var(--glass-bg-subtle)] transition-colors"
+                    >
                       <td className="px-6 py-4">
-                        <div>
-                          <p className="font-medium text-gray-900">{item.name}</p>
-                        </div>
+                        <p className="font-semibold text-sm text-[var(--text-primary)]">
+                          {item.name}
+                        </p>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
+                      <td className="px-6 py-4 text-sm text-[var(--text-secondary)]">
                         {item.issuer}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-500">
+                      <td className="px-6 py-4 text-sm text-[var(--text-muted)] whitespace-nowrap">
                         {formatDate(item.date)}
                       </td>
                       <td className="px-6 py-4 text-sm">
@@ -139,10 +182,14 @@ export default function CertificationsPage() {
                             href={item.file_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[#3c45b9] hover:text-[#483D8B] hover:underline"
+                            className="inline-flex items-center gap-1 text-[#4f6ef2] dark:text-[#8ba6ff] hover:underline"
                           >
                             {item.file_url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                              <img src={item.file_url} alt="Thumb" className="w-8 h-8 rounded object-cover border border-gray-200" />
+                              <img
+                                src={item.file_url}
+                                alt="Thumb"
+                                className="w-8 h-8 rounded-lg object-cover border border-[var(--glass-border-outer)]"
+                              />
                             ) : (
                               <>
                                 <FileText size={16} />
@@ -151,22 +198,30 @@ export default function CertificationsPage() {
                             )}
                           </a>
                         ) : (
-                          <span className="text-gray-400">-</span>
+                          <span className="text-[var(--text-muted)]">-</span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right text-sm font-medium">
+                      <td className="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
                         <button
+                          type="button"
                           onClick={() => router.push(`/admin/certifications/${item.id}`)}
-                          className="text-[#3c45b9] hover:text-[#483D8B] mr-4 inline-flex items-center gap-1"
+                          className="text-[#4f6ef2] dark:text-[#8ba6ff] hover:underline mr-4 inline-flex items-center gap-1"
                         >
-                          <Edit2 size={16} />
+                          <Edit2 size={15} />
                           Edit
                         </button>
                         <button
-                          onClick={() => setDeleteModal({ isOpen: true, id: item.id, title: item.name || 'Item' })}
-                          className="text-red-600 hover:text-red-900 inline-flex items-center gap-1"
+                          type="button"
+                          onClick={() =>
+                            setDeleteModal({
+                              isOpen: true,
+                              id: item.id,
+                              title: item.name || 'Item',
+                            })
+                          }
+                          className="text-red-600 dark:text-red-400 hover:underline inline-flex items-center gap-1"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                           Delete
                         </button>
                       </td>
@@ -175,10 +230,10 @@ export default function CertificationsPage() {
                 </tbody>
               </table>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        <div className="mt-4 text-sm text-gray-500">
+        <div className="mt-4 text-xs text-[var(--text-muted)]">
           Showing {filteredData.length} of {data.length} items
         </div>
       </div>

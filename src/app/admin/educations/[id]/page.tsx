@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import Header from '../../components/Header';
 import { educationApi } from '@/lib/api';
+import { ArrowLeft, Save } from 'lucide-react';
 
 export default function EditEducationPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -37,42 +38,118 @@ export default function EditEducationPage({ params }: { params: Promise<{ id: st
   return (
     <div>
       <Header title="Edit Education" subtitle="Update education" />
-      <div className="p-8 max-w-2xl">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 bg-white p-6 rounded-lg shadow">
-          <div>
-            <label className="block mb-1 capitalize">Institution</label>
-            <input type="text" required {...register('institution')} className="w-full p-2 border rounded" />
+      <div className="p-4 md:p-8">
+        <div className="max-w-2xl mx-auto">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-6 transition-colors"
+          >
+            <ArrowLeft size={18} />
+            <span>Back to Educations</span>
+          </button>
+
+          <div className="glass-panel rounded-3xl p-6 md:p-8">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Institution *
+                </label>
+                <input
+                  type="text"
+                  required
+                  {...register('institution')}
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                    Degree
+                  </label>
+                  <input
+                    type="text"
+                    {...register('degree')}
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                    Major
+                  </label>
+                  <input
+                    type="text"
+                    {...register('major')}
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                    Start Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    {...register('start_date')}
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm dark:[color-scheme:dark]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                    End Date
+                  </label>
+                  <input
+                    type="date"
+                    {...register('end_date')}
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm dark:[color-scheme:dark]"
+                  />
+                  <p className="text-xs text-[var(--text-muted)] mt-1.5">
+                    Leave empty if ongoing
+                  </p>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  GPA
+                </label>
+                <input
+                  type="text"
+                  {...register('gpa')}
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                  Description
+                </label>
+                <textarea
+                  {...register('description')}
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+                  rows={4}
+                />
+              </div>
+              <div className="flex flex-wrap gap-3 pt-6 border-t border-[var(--glass-border-outer)]">
+                <button
+                  type="button"
+                  onClick={() => router.back()}
+                  className="px-5 py-2.5 glass-button rounded-xl text-sm font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 glass-button-primary rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Save size={18} />
+                  <span>{loading ? 'Saving...' : 'Update Education'}</span>
+                </button>
+              </div>
+            </form>
           </div>
-          <div>
-            <label className="block mb-1 capitalize">Degree</label>
-            <input type="text" {...register('degree')} className="w-full p-2 border rounded" />
-          </div>
-          <div>
-            <label className="block mb-1 capitalize">Major</label>
-            <input type="text" {...register('major')} className="w-full p-2 border rounded" />
-          </div>
-          <div>
-            <label className="block mb-1 capitalize">Start Date</label>
-            <input type="date" required {...register('start_date')} className="w-full p-2 border rounded" />
-          </div>
-          <div>
-            <label className="block mb-1 capitalize">End Date</label>
-            <input type="date" {...register('end_date')} className="w-full p-2 border rounded" />
-            <p className="text-xs text-gray-500 mt-1">Leave empty if ongoing</p>
-          </div>
-          <div>
-            <label className="block mb-1 capitalize">GPA</label>
-            <input type="text" {...register('gpa')} className="w-full p-2 border rounded" />
-          </div>
-          <div>
-            <label className="block mb-1 capitalize">Description</label>
-            <textarea {...register('description')} className="w-full p-2 border rounded" rows={4} />
-          </div>
-          <div className="flex gap-4 pt-4">
-            <button type="button" onClick={() => router.back()} className="px-4 py-2 border rounded">Cancel</button>
-            <button type="submit" disabled={loading} className="px-4 py-2 bg-[#3c45b9] text-white rounded">{loading ? 'Saving...' : 'Save'}</button>
-          </div>
-        </form>
+        </div>
       </div>
     </div>
   );

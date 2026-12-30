@@ -59,56 +59,98 @@ export default function CreateSkillPage() {
   return (
     <div>
       <Header title="Create Skill" subtitle="Add a new skill to your profile" />
-      
-      <div className="p-8">
-        <div className="max-w-xl">
+
+      <div className="p-4 md:p-8">
+        <div className="max-w-xl mx-auto">
           <button
+            type="button"
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-6 transition-colors"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
             <span>Back to Skills</span>
           </button>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-panel rounded-3xl p-6 md:p-8">
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Skill Name *
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                   placeholder="Enter skill name (e.g., React, TypeScript)"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Category *
                 </label>
                 <select
                   required
                   value={formData.category}
-                  onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none bg-white"
+                  onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                 >
-                  <option value="" disabled>Select category</option>
-                  <option value="Frontend">Frontend</option>
-                  <option value="Backend">Backend</option>
-                  <option value="Database">Database</option>
-                  <option value="Mobile">Mobile</option>
-                  <option value="Tools">Tools</option>
-                  <option value="Design">Design</option>
-                  <option value="Other">Other</option>
+                  <option
+                    value=""
+                    disabled
+                    className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  >
+                    Select category
+                  </option>
+                  <option
+                    value="Frontend"
+                    className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  >
+                    Frontend
+                  </option>
+                  <option
+                    value="Backend"
+                    className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  >
+                    Backend
+                  </option>
+                  <option
+                    value="Database"
+                    className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  >
+                    Database
+                  </option>
+                  <option
+                    value="Mobile"
+                    className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  >
+                    Mobile
+                  </option>
+                  <option
+                    value="Tools"
+                    className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  >
+                    Tools
+                  </option>
+                  <option
+                    value="Design"
+                    className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  >
+                    Design
+                  </option>
+                  <option
+                    value="Other"
+                    className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  >
+                    Other
+                  </option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Skill Logo / Image
                 </label>
                 <input
@@ -116,30 +158,30 @@ export default function CreateSkillPage() {
                   accept="image/*"
                   onChange={(e) => {
                     if (e.target.files && e.target.files[0]) {
-                      setFormData(prev => ({ ...prev, imageFile: e.target.files![0] }));
+                      setFormData((prev) => ({ ...prev, imageFile: e.target.files![0] }));
                     }
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                  className="w-full px-3.5 py-2 glass-input rounded-xl text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#6b8af6]/15 file:text-[#4f6ef2] dark:file:text-[#a5b8ff] hover:file:bg-[#6b8af6]/25"
                 />
-                <p className="mt-2 text-xs text-gray-500">
+                <p className="mt-2 text-xs text-[var(--text-muted)]">
                   Select a PNG, JPG, SVG, or WebP image to represent this skill.
                 </p>
               </div>
 
-              <div className="flex gap-4 pt-6 border-t border-gray-200">
+              <div className="flex flex-wrap gap-3 pt-6 border-t border-[var(--glass-border-outer)]">
                 <button
                   type="button"
                   onClick={() => router.back()}
-                  className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-5 py-2.5 glass-button rounded-xl text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex items-center gap-2 px-6 py-2 bg-[#3c45b9] text-white rounded-lg hover:bg-[#483D8B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 glass-button-primary rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Save size={20} />
+                  <Save size={18} />
                   <span>{isLoading ? 'Creating...' : 'Create Skill'}</span>
                 </button>
               </div>

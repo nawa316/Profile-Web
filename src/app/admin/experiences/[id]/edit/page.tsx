@@ -11,7 +11,7 @@ export default function EditExperiencePage() {
   const router = useRouter();
   const params = useParams();
   const id = parseInt(params.id as string, 10);
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const [formData, setFormData] = useState({
@@ -31,6 +31,7 @@ export default function EditExperiencePage() {
 
   useEffect(() => {
     fetchExperience();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchExperience = async () => {
@@ -83,7 +84,7 @@ export default function EditExperiencePage() {
         imageUrl = data.url;
       }
 
-      let newPhotoUrls: string[] = [];
+      const newPhotoUrls: string[] = [];
       if (formData.photoFiles.length > 0) {
         for (const file of formData.photoFiles) {
           const uploadData = new FormData();
@@ -129,7 +130,11 @@ export default function EditExperiencePage() {
     return (
       <div>
         <Header title="Edit Experience" subtitle="Loading..." />
-        <div className="p-8 text-center text-gray-500">Loading experience...</div>
+        <div className="p-4 md:p-8 max-w-4xl mx-auto">
+          <div className="glass-panel rounded-3xl p-12 text-center text-sm text-[var(--text-muted)]">
+            Loading experience...
+          </div>
+        </div>
       </div>
     );
   }
@@ -137,95 +142,112 @@ export default function EditExperiencePage() {
   return (
     <div>
       <Header title="Edit Experience" subtitle={`Editing: ${formData.organization}`} />
-      
-      <div className="p-8">
-        <div className="max-w-4xl">
+
+      <div className="p-4 md:p-8">
+        <div className="max-w-4xl mx-auto">
           <button
+            type="button"
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-6 transition-colors"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
             <span>Back to Experiences</span>
           </button>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-panel rounded-3xl p-6 md:p-8">
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Organization *
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.organization}
-                    onChange={(e) => setFormData(prev => ({ ...prev, organization: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, organization: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                     placeholder="Enter organization name"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Role *
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.role}
-                    onChange={(e) => setFormData(prev => ({ ...prev, role: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, role: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                     placeholder="Your role/position"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Description *
                 </label>
                 <textarea
                   required
                   value={formData.description}
-                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, description: e.target.value }))
+                  }
                   rows={4}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                  className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                   placeholder="Describe your responsibilities and achievements"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Type *
                   </label>
                   <select
                     value={formData.type}
-                    onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value as any }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, type: e.target.value as any }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                   >
-                    <option value="organization">Organization</option>
-                    <option value="work">Work</option>
-                    <option value="volunteer">Volunteer</option>
+                    <option value="organization" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                      Organization
+                    </option>
+                    <option value="work" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                      Work
+                    </option>
+                    <option value="volunteer" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                      Volunteer
+                    </option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Location
                   </label>
                   <input
                     type="text"
                     value={formData.location}
-                    onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, location: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm"
                     placeholder="City, Country"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Image/Logo Upload
                 </label>
                 <input
@@ -233,36 +255,43 @@ export default function EditExperiencePage() {
                   accept="image/*"
                   onChange={(e) => {
                     if (e.target.files && e.target.files[0]) {
-                      setFormData(prev => ({ ...prev, imageFile: e.target.files![0] }));
+                      setFormData((prev) => ({ ...prev, imageFile: e.target.files![0] }));
                     }
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                  className="w-full px-3.5 py-2 glass-input rounded-xl text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#6b8af6]/15 file:text-[#4f6ef2] dark:file:text-[#a5b8ff] hover:file:bg-[#6b8af6]/25"
                 />
                 {formData.image && !formData.imageFile && (
-                  <p className="mt-2 text-sm text-gray-500">Current image URL: {formData.image}</p>
+                  <p className="mt-2 text-xs text-[var(--text-muted)]">
+                    Current image URL: {formData.image}
+                  </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Gallery Photos (Multiple)
                 </label>
-                
+
                 {formData.photos.length > 0 && (
                   <div className="mb-4">
-                    <p className="text-sm text-gray-600 mb-2">Current Photos:</p>
-                    <div className="flex flex-wrap gap-2">
+                    <p className="text-xs text-[var(--text-muted)] mb-2">Current Photos:</p>
+                    <div className="flex flex-wrap gap-2.5">
                       {formData.photos.map((url, index) => (
                         <div key={index} className="relative group">
-                          <img src={url} alt={`Photo ${index}`} className="w-20 h-20 object-cover rounded" />
+                          <img
+                            src={url}
+                            alt={`Photo ${index}`}
+                            className="w-20 h-20 object-cover rounded-xl border border-[var(--glass-border-outer)]"
+                          />
                           <button
                             type="button"
                             onClick={() => {
                               const newPhotos = [...formData.photos];
                               newPhotos.splice(index, 1);
-                              setFormData(prev => ({ ...prev, photos: newPhotos }));
+                              setFormData((prev) => ({ ...prev, photos: newPhotos }));
                             }}
-                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                            aria-label="Remove photo"
+                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity shadow"
                           >
                             ×
                           </button>
@@ -278,65 +307,76 @@ export default function EditExperiencePage() {
                   multiple
                   onChange={(e) => {
                     if (e.target.files) {
-                      setFormData(prev => ({ ...prev, photoFiles: Array.from(e.target.files!) }));
+                      setFormData((prev) => ({
+                        ...prev,
+                        photoFiles: Array.from(e.target.files!),
+                      }));
                     }
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                  className="w-full px-3.5 py-2 glass-input rounded-xl text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#6b8af6]/15 file:text-[#4f6ef2] dark:file:text-[#a5b8ff] hover:file:bg-[#6b8af6]/25"
                 />
                 {formData.photoFiles.length > 0 && (
-                  <p className="mt-2 text-sm text-gray-500">{formData.photoFiles.length} new files selected</p>
+                  <p className="mt-2 text-xs text-[var(--text-muted)]">
+                    {formData.photoFiles.length} new files selected
+                  </p>
                 )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Start Date *
                   </label>
                   <input
                     type="date"
                     required
                     value={formData.start_date}
-                    onChange={(e) => setFormData(prev => ({ ...prev, start_date: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, start_date: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm dark:[color-scheme:dark]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     End Date
                   </label>
                   <input
                     type="date"
                     value={formData.end_date}
-                    onChange={(e) => setFormData(prev => ({ ...prev, end_date: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c45b9] focus:border-[#3c45b9] outline-none"
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, end_date: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 glass-input rounded-xl text-sm dark:[color-scheme:dark]"
                   />
-                  <p className="text-xs text-gray-500 mt-1">Leave empty if currently ongoing</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-1.5">
+                    Leave empty if currently ongoing
+                  </p>
                 </div>
               </div>
 
               <TagInput
                 label="Skills Acquired"
                 value={formData.skills}
-                onChange={(skills) => setFormData(prev => ({ ...prev, skills }))}
+                onChange={(skills) => setFormData((prev) => ({ ...prev, skills }))}
                 placeholder="Add skill (e.g., Leadership, Web Development)"
               />
 
-              <div className="flex gap-4 pt-6 border-t border-gray-200">
+              <div className="flex flex-wrap gap-3 pt-6 border-t border-[var(--glass-border-outer)]">
                 <button
                   type="button"
                   onClick={() => router.back()}
-                  className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-5 py-2.5 glass-button rounded-xl text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex items-center gap-2 px-6 py-2 bg-[#3c45b9] text-white rounded-lg hover:bg-[#483D8B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 glass-button-primary rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Save size={20} />
+                  <Save size={18} />
                   <span>{isLoading ? 'Updating...' : 'Update Experience'}</span>
                 </button>
               </div>

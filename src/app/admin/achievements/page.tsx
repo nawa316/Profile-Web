@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Header from '../components/Header';
 import DeleteModal from '../components/DeleteModal';
 import { achievementApi } from '@/lib/api';
-import { Plus, Edit2, Trash2, Search } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search, Trophy } from 'lucide-react';
 
 export default function AchievementsPage() {
   const router = useRouter();
@@ -13,7 +13,11 @@ export default function AchievementsPage() {
   const [filteredData, setFilteredData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: number | null; title: string }>({
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    id: number | null;
+    title: string;
+  }>({
     isOpen: false,
     id: null,
     title: '',
@@ -27,8 +31,10 @@ export default function AchievementsPage() {
   useEffect(() => {
     let filtered = data;
     if (searchTerm) {
-      filtered = filtered.filter(item =>
-        (item.title && item.title.toString().toLowerCase().includes(searchTerm.toLowerCase()))
+      filtered = filtered.filter(
+        (item) =>
+          item.title &&
+          item.title.toString().toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
     setFilteredData(filtered);
@@ -48,7 +54,7 @@ export default function AchievementsPage() {
 
   const handleDelete = async () => {
     if (!deleteModal.id) return;
-    
+
     setIsDeleting(true);
     try {
       await achievementApi.delete(deleteModal.id);
@@ -65,76 +71,109 @@ export default function AchievementsPage() {
   return (
     <div>
       <Header title="Achievements" subtitle="Manage your achievements" />
-      
-      <div className="p-8">
-        <div className="mb-6 flex flex-col md:flex-row gap-4 justify-between">
-          <div className="flex-1 flex gap-4">
-            <div className="relative flex-1 max-w-md">
-              <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search achievements..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6b8af6] focus:border-[#6b8af6] outline-none"
-              />
-            </div>
+
+      <div className="p-4 md:p-8 max-w-7xl mx-auto">
+        <div className="mb-6 flex flex-col md:flex-row gap-3 md:gap-4 justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search
+              size={18}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
+            />
+            <input
+              type="text"
+              placeholder="Search achievements..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 glass-input rounded-xl text-sm"
+            />
           </div>
-          
+
           <button
+            type="button"
             onClick={() => router.push('/admin/achievements/create')}
-            className="flex items-center gap-2 px-4 py-2 bg-[#3c45b9] text-white rounded-lg hover:bg-[#483D8B] transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 glass-button-primary rounded-xl text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8af6]"
           >
-            <Plus size={20} />
+            <Plus size={18} />
             <span>New Achievement</span>
           </button>
         </div>
 
-        {loading ? (
-          <div className="p-12 text-center text-gray-500">Loading...</div>
-        ) : filteredData.length === 0 ? (
-          <div className="p-12 text-center text-gray-500">
-            {searchTerm ? 'No items found matching your search' : 'No items yet. Create your first one!'}
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {loading ? (
+            <div className="p-12 text-center text-sm text-[var(--text-muted)]">
+              Loading achievements...
+            </div>
+          ) : filteredData.length === 0 ? (
+            <div className="p-12 text-center">
+              <div className="w-12 h-12 rounded-2xl glass-pill-nested flex items-center justify-center mx-auto mb-3 text-[var(--text-muted)]">
+                <Trophy size={22} />
+              </div>
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                {searchTerm ? 'No items found matching your search' : 'No achievements yet'}
+              </p>
+              <p className="text-xs text-[var(--text-muted)] mt-1">
+                {searchTerm
+                  ? 'Try adjusting your search query.'
+                  : 'Create your first achievement to highlight your milestones.'}
+              </p>
+            </div>
+          ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-[var(--glass-bg-subtle)] border-b border-[var(--glass-border-outer)]">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Year</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      Title
+                    </th>
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      Description
+                    </th>
+                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      Year
+                    </th>
+                    <th className="px-6 py-3.5 text-right text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="divide-y divide-[var(--glass-border-outer)]">
                   {filteredData.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+                    <tr
+                      key={item.id}
+                      className="hover:bg-[var(--glass-bg-subtle)] transition-colors"
+                    >
                       <td className="px-6 py-4">
-                        <div>
-                          <p className="font-medium text-gray-900">{item.title}</p>
-                        </div>
+                        <p className="font-semibold text-sm text-[var(--text-primary)]">
+                          {item.title}
+                        </p>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-900 truncate max-w-xs">
+                      <td className="px-6 py-4 text-sm text-[var(--text-secondary)] truncate max-w-xs">
                         {item.description || '-'}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-500">
+                      <td className="px-6 py-4 text-sm text-[var(--text-muted)] tabular-nums">
                         {item.year}
                       </td>
-                      <td className="px-6 py-4 text-right text-sm font-medium">
+                      <td className="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
                         <button
+                          type="button"
                           onClick={() => router.push(`/admin/achievements/${item.id}`)}
-                          className="text-[#3c45b9] hover:text-[#483D8B] mr-4 inline-flex items-center gap-1"
+                          className="text-[#4f6ef2] dark:text-[#8ba6ff] hover:underline mr-4 inline-flex items-center gap-1"
                         >
-                          <Edit2 size={16} />
+                          <Edit2 size={15} />
                           Edit
                         </button>
                         <button
-                          onClick={() => setDeleteModal({ isOpen: true, id: item.id, title: item.title || 'Item' })}
-                          className="text-red-600 hover:text-red-900 inline-flex items-center gap-1"
+                          type="button"
+                          onClick={() =>
+                            setDeleteModal({
+                              isOpen: true,
+                              id: item.id,
+                              title: item.title || 'Item',
+                            })
+                          }
+                          className="text-red-600 dark:text-red-400 hover:underline inline-flex items-center gap-1"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                           Delete
                         </button>
                       </td>
@@ -143,10 +182,10 @@ export default function AchievementsPage() {
                 </tbody>
               </table>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        <div className="mt-4 text-sm text-gray-500">
+        <div className="mt-4 text-xs text-[var(--text-muted)]">
           Showing {filteredData.length} of {data.length} items
         </div>
       </div>
